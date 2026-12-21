@@ -6,8 +6,8 @@ export const pages = {
     es: ['Encuentra las fotos de tu evento', 'Busca tu evento de Reflections por fecha, nombre o código privado. Elige tus fotos y descarga los archivos que compraste.']
   },
   '/': {
-    en: ['Utah Wedding & Portrait Photographer', 'Explore wedding, proposal and maternity photography by Dante Rubio in Salt Lake City, Provo and Ogden. View the portfolio and check session availability.'],
-    es: ['Fotógrafo de bodas y retratos en Utah', 'Descubre las fotos de bodas, propuestas y embarazo de Dante Rubio en Salt Lake City, Provo y Ogden. Explora el portafolio y consulta fechas.']
+    en: ['Utah Proposal & Wedding Photography and Videography', 'Explore Dante Rubio’s proposal and wedding photography and video in Salt Lake City and across Utah, plus studio portraits and music production.'],
+    es: ['Fotografía y video de propuestas de matrimonio y bodas en Utah', 'Conoce el trabajo de Dante Rubio en Salt Lake City y otras ciudades de Utah. Fotografía y video de propuestas y bodas, retratos en estudio y producción musical.']
   },
   '/galeria-fotos': {
     en: ['Engagement, Maternity & Studio Photography in Utah', 'Browse engagement rings, lakeside proposals, maternity portraits and studio sessions by Reflections Audio Visual, serving Salt Lake City, Provo and Ogden.'],

@@ -55,7 +55,19 @@ Astro.response.headers.set('Vary','Cookie');
     <div>
       <small>Reflections Audio Visual</small>
       <h2>{es?'Tras la cámara':'Behind the lens'}</h2>
-      <p>{es?'Soy Dante Rubio. Fotografío bodas, propuestas y retratos en Utah. Me gustan los instantes entre poses, como esa primera mirada al anillo o la risa que viene después.':'I’m Dante Rubio. I photograph weddings, proposals and portraits in Utah. I love the moments between poses, like that first look at the ring or the laugh that follows.'}</p>
+      {es ? (
+        <>
+          <p>Soy Dante Rubio. En Reflections Audio Visual nos especializamos en fotografía y video de propuestas de matrimonio en Utah. Me encanta captar la primera mirada al anillo, la risa y ese abrazo después del «sí».</p>
+          <p>Después de la propuesta, podemos seguir con una sesión de fotos de compromiso en el mismo lugar. Hacemos estas sesiones en Salt Lake City, Sandy, Orem, Provo y Ogden. Si tienes en mente Lehi, Draper, Park City u otra ciudad de Utah, escríbenos para consultar disponibilidad.</p>
+          <p>También cubrimos bodas, hacemos retratos en distintos estudios de Utah y ofrecemos video profesional, grabación de audio y producción musical para músicos.</p>
+        </>
+      ) : (
+        <>
+          <p>I’m Dante Rubio. At Reflections Audio Visual, we specialize in marriage proposal photography and videography in Utah. I love capturing that first look at the ring, the laugh and the hug right after the “yes.”</p>
+          <p>After you propose, we can stay at the same spot for an engagement photo session. We photograph proposals in Salt Lake City, Sandy, Orem, Provo and Ogden. Have a spot in mind in Lehi, Draper, Park City or elsewhere in Utah? Get in touch to check availability.</p>
+          <p>We also cover weddings, shoot portraits at studios across Utah and offer professional video, audio recording and music production for musicians.</p>
+        </>
+      )}
       <div class="contact-actions">
         <a class="cta" href={prefix + '/calendario#contact'}>{es?'Cuéntame tu idea':'Tell me about your plans'} ↗</a>
         <a class="instagram" href="https://www.instagram.com/reflections_audiovisual?hvrq=dnBycGhraXZyejAx&amp;utm_source=qr"

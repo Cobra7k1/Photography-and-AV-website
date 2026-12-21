@@ -108,13 +108,22 @@ const { es, prefix } = locale(Astro.url);
       }
       .gallery-page { padding: clamp(18px, 4vw, 54px); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
       .subtitulo { color:#c6c0ba; }
+      .subtitulo p { max-width: 68ch; }
+      .subtitulo p + p { margin-top: 1em; }
     </style>
   </head>
   <body class="gallery-page">
     <SiteNav/>
     <div class="container">
-      <h1>{es ? "Galería de Audio" : "Music production"}</h1>
-      <p class="subtitulo">{es ? "Mis producciones musicales" : "Studio recordings and music videos"}</p>
+      <h1>{es ? "Producción musical" : "Music production"}</h1>
+      <div class="subtitulo">
+        <p>{es
+          ? "En Reflections Audio Visual grabamos sesiones en vivo para solistas y bandas en Utah. Mientras tocas, capturamos el sonido de las voces y los instrumentos y filmamos tu interpretación en video profesional."
+          : "At Reflections Audio Visual, we record live sessions for solo artists and bands in Utah. As you play, we capture the vocals and instruments while filming a professional video of your performance."}</p>
+        <p>{es
+          ? "Después de la sesión, mezclamos y masterizamos el audio para que cada voz e instrumento se escuche con claridad sin perder la energía del directo. Sincronizamos el audio final con el video para que puedas compartir la sesión completa con tu público."
+          : "After the session, we mix and master the recording so every voice and instrument comes through clearly while keeping the energy of the live performance. We sync the finished audio to the video so you can share the full session with your audience."}</p>
+      </div>
 
       <div class="lista-audio">
         <!-- AQUÍ AGREGARÁS TUS AUDIOS -->

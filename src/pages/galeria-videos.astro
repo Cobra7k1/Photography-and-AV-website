@@ -195,6 +195,8 @@ const { es, prefix } = locale(Astro.url);
       }
       .gallery-page { padding: clamp(18px, 4vw, 54px); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
       .subtitulo { color:#c6c0ba; }
+      .subtitulo p { max-width: 68ch; }
+      .subtitulo p + p { margin-top: 1em; }
     </style>
   </head>
   <body class="gallery-page">
@@ -207,7 +209,14 @@ const { es, prefix } = locale(Astro.url);
           <Icon name="arrow-left"/> {es ? "Volver al inicio" : "Back home"}
         </a>
       </div>
-      <p class="subtitulo">{es ? "Mis producciones audiovisuales" : "Films by Reflections"}</p>
+      <div class="subtitulo">
+        <p>{es
+          ? "En Reflections Audio Visual filmamos propuestas de matrimonio y bodas en Utah. Nos gusta captar los instantes que pasan en segundos, desde la voz que tiembla al hacer la pregunta hasta la risa y el abrazo después del «sí»."
+          : "At Reflections Audio Visual, we film marriage proposals and weddings in Utah. We love capturing the moments that go by in seconds, from the catch in your voice as you ask the question to the laughter and the hug after the “yes.”"}</p>
+        <p>{es
+          ? "También producimos videos profesionales para músicos. Trabajamos contigo para que la iluminación, los encuadres y el ritmo de la edición reflejen el carácter de tu música. Si estás preparando una canción, también ofrecemos grabación de audio y producción musical."
+          : "We also produce professional videos for musicians. We work with you to match the lighting, camera angles and pace of the edit to the feel of your music. If you’re working on a new song, we also offer audio recording and music production."}</p>
+      </div>
 
       <!-- ===== GALERÍA ===== -->
       <div class="galeria">

@@ -45,6 +45,9 @@ const ready=album?.price ? (await import('../lib/shop/orders')).configured() : t
         <div>
           <small>Reflections · {es?'Galerías de eventos':'Event galleries'}</small>
           <h1>{locked?(es?'Galería privada':'Private gallery'):(es?'Encuentra tus fotos':'Find your photos')}</h1>
+          <p>{es
+            ? 'Si tu evento fue hoy, espera al menos 24 horas para que subamos tus fotos.'
+            : 'If your event was today, please allow at least 24 hours for your photos to be uploaded.'}</p>
           <p>{eventKey!==null && !locked ? (es?'Este evento no está disponible. Comprueba el enlace o escribe tu código.':'This event is unavailable. Check your link or enter your code.') :
             (es?'¿Recibiste un código? Escríbelo para abrir la galería de tu evento.':'Have an access code? Enter it here to open your event gallery.')}</p>
           <form id="unlock" class="row">
