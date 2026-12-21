@@ -1,0 +1,85 @@
+---
+import { locale } from '../lib/seo';
+const { es } = locale(Astro.url);
+const smsNumber = '+19726841773';
+const smsBody = encodeURIComponent('Hi Reflections Studio, I would like more info about...');
+---
+<a class="sms-link" href={`sms:${smsNumber}?body=${smsBody}`}
+   aria-label={es ? 'Escríbeme por SMS a Reflections Studio' : 'Text me at Reflections Studio'}>
+  <svg width="21" height="21" viewBox="0 0 28 28" aria-hidden="true">
+    <path fill="currentColor" d="M14 3C7 3 1 7.6 1 13.5c0 3.1 1.6 5.9 4.3 7.8L3 26l7.1-2.5c1.2.3 2.5.5 3.9.5 7 0 13-4.6 13-10.5S21 3 14 3Z"/>
+    <g fill="#fff6e9"><circle cx="8" cy="14" r="1.6"/><circle cx="14" cy="14" r="1.6"/><circle cx="20" cy="14" r="1.6"/></g>
+  </svg>
+  {es ? 'Escríbeme' : 'Text me'}
+</a>
+<div class="sms-hint" hidden>
+  {es ? '¡Hola! ¿Tienes alguna pregunta sobre una sesión?' : 'Hi! Have a question about a session?'}
+  <button type="button" aria-label={es ? 'Cerrar' : 'Dismiss'}>×</button>
+</div>
+<script>
+  const sms = document.querySelector<HTMLAnchorElement>('.sms-link');
+  // Apple Messages uses an ampersand before the message body.
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (sms && appleMobile) sms.href = sms.href.replace('?body=', '&body=');
+  const hint = document.querySelector<HTMLElement>('.sms-hint');
+  if (sms && hint) {
+    const key = 'reflections-sms-hint';
+    const timer = window.setTimeout(() => {
+      if (document.hidden || document.querySelector('input:focus, textarea:focus, .promo-modal.active')) return;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, 'shown');
+      } catch { return; }
+      hint.hidden = false;
+      window.setTimeout(() => { hint.hidden = true; }, 6000);
+    }, 5000);
+    const dismiss = () => {
+      window.clearTimeout(timer);
+      hint.hidden = true;
+    };
+    hint.querySelector('button')?.addEventListener('click', dismiss);
+    sms.addEventListener('click', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') dismiss();
+    });
+  }
+</script>
+<style>
+ .sms-link,.sms-hint{
+   position:fixed;z-index:10001;
+   right:calc(16px + env(safe-area-inset-right));
+   box-sizing:border-box;
+   font:600 15px/1.4 Manrope,Arial,sans-serif;
+   box-shadow:0 5px 20px #0004;
+ }
+ .sms-link{
+   bottom:calc(16px + env(safe-area-inset-bottom));
+   display:inline-flex;align-items:center;gap:9px;padding:0 21px;height:52px;
+   border:1px solid #17141326;border-radius:40px;
+   background:#fff6e9;color:#171413;text-decoration:none;
+ }
+ .sms-link:hover{background:#f4d6b7}
+ .sms-link:focus-visible{outline:3px solid #171413;outline-offset:2px;box-shadow:0 0 0 6px white}
+ .sms-hint:not([hidden]){
+   bottom:calc(80px + env(safe-area-inset-bottom));
+   display:flex;align-items:center;gap:6px;
+   max-width:min(285px, 90vw);padding:12px 8px 12px 16px;
+   border-radius:18px 18px 4px 18px;
+   background:#211e1b;color:#fff6e9;text-align:left;font-size:14px;font-weight:500;
+ }
+ .sms-hint button{
+   flex:none;width:32px;height:32px;border:none;border-radius:50%;
+   color:inherit;background:#ffffff14;font:20px Arial;cursor:pointer;
+ }
+ @media(prefers-reduced-motion:no-preference){
+   .sms-link,.sms-hint:not([hidden]){animation:sms-enter .35s ease-out}
+   @keyframes sms-enter{from{opacity:0;transform:translateY(8px)}}
+ }
+ @media(max-width:760px){
+   .sms-link{height:46px;padding:0 16px;font-size:14px}
+ }
+ :global(html){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ :global(body){padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+</style>

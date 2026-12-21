@@ -1,18 +1,28 @@
 ---
+import Icon from '../components/Icon.astro';
+import SmsLink from '../components/SmsLink.astro';
+import SiteNav from '../components/SiteNav.astro';
+import { locale } from '../lib/seo';
+import Seo from '../components/Seo.astro';
+const { es, prefix } = locale(Astro.url);
 // Página de galería de audio
 ---
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang={es?"es":"en"}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Galería de Audio - Reflections</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <Seo/>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: 'Manrope', sans-serif;
+        font-weight: 300;
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         background: #0a0a0a;
         color: #ffffff;
         min-height: 100vh;
@@ -23,13 +33,19 @@
         margin: 0 auto;
       }
       h1 {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 200;
         font-size: 2.5rem;
-        font-weight: 300;
+        letter-spacing: 1.5px;
+        line-height: 1.15;
         margin-bottom: 10px;
       }
       .subtitulo {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 300;
         color: #888;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
+        letter-spacing: 0.3px;
         margin-bottom: 40px;
         border-bottom: 1px solid #333;
         padding-bottom: 20px;
@@ -45,6 +61,10 @@
         border-radius: 12px;
       }
       .audio-item h3 {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 500;
+        font-size: 1.15rem;
+        letter-spacing: 0.5px;
         margin-bottom: 10px;
         color: #fff;
       }
@@ -52,7 +72,12 @@
         width: 100%;
       }
       .btn-volver {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Manrope', sans-serif;
+        font-weight: 500;
+        font-size: 0.95rem;
         margin-top: 40px;
         padding: 12px 24px;
         background: #3b82f6;
@@ -64,28 +89,38 @@
       .btn-volver:hover {
         background: #2563eb;
       }
-      .btn-volver i {
-        margin-right: 8px;
-      }
       .mensaje-temporal {
         text-align: center;
         padding: 60px 20px;
-        color: #666;
+        color: #888;
         border: 2px dashed #333;
         border-radius: 16px;
       }
+      .mensaje-temporal :global(.icono) {
+        display: block;
+        font-size: 3rem;
+        color: #3b82f6;
+        margin-bottom: 16px;
+      }
+      .mensaje-temporal p {
+        font-weight: 300;
+        line-height: 1.6;
+      }
+      .gallery-page { padding: clamp(18px, 4vw, 54px); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+      .subtitulo { color:#c6c0ba; }
     </style>
   </head>
-  <body>
+  <body class="gallery-page">
+    <SiteNav/>
     <div class="container">
-      <h1>🎵 Galería de Audio</h1>
-      <p class="subtitulo">Mis producciones musicales</p>
+      <h1>{es ? "Galería de Audio" : "Music production"}</h1>
+      <p class="subtitulo">{es ? "Mis producciones musicales" : "Studio recordings and music videos"}</p>
 
       <div class="lista-audio">
         <!-- AQUÍ AGREGARÁS TUS AUDIOS -->
         <!-- Ejemplo:
         <div class="audio-item">
-          <h3>🎵 Nombre de mi canción</h3>
+          <h3>Nombre de mi canción</h3>
           <audio controls>
             <source src="/mi-cancion.mp3" type="audio/mpeg" />
             Tu navegador no soporta el elemento de audio.
@@ -93,17 +128,16 @@
         </div>
         -->
         <div class="mensaje-temporal">
-          <span>🎵</span>
-          <p>Próximamente: Mi música</p>
-          <p style="font-size: 0.9rem; margin-top: 10px;">
-            Agrega tus audios en <code>public/</code> y actualiza esta página
-          </p>
+          <Icon name="music" class="icono"/>
+          <p>{es ? "Próximamente" : "Recordings coming soon"}</p>
+          
         </div>
       </div>
 
-      <a href="/" class="btn-volver">
-        <i class="fas fa-arrow-left"></i> Volver al inicio
+      <a href={prefix + '/'} class="btn-volver">
+        <Icon name="arrow-left"/> {es ? "Volver al inicio" : "Back home"}
       </a>
     </div>
-  </body>
+  <SmsLink/>
+</body>
 </html>

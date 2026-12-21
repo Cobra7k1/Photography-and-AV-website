@@ -1,0 +1,52 @@
+body.shop{margin:0;padding:30px 5vw 110px;background:#10100f;color:#fff6e9;font:15px/1.55 Manrope,Arial,sans-serif;color-scheme:dark}
+.shop *{box-sizing:border-box}
+.shop [hidden]{display:none!important}
+.shop main{max-width:1320px;margin:auto}
+.shop main a{color:inherit;text-decoration:none}
+.shop h1,.shop h2,.shop h3{font:normal clamp(42px,6vw,86px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:20px 0;overflow-wrap:anywhere}
+.shop h2{font-size:clamp(30px,4vw,46px);margin-top:38px}
+.shop h3{font-size:28px;margin:6px 0}
+.shop main small{color:#efcda6;text-transform:uppercase;letter-spacing:.13em;font-size:12px}
+.shop p,.shop label{color:#d7d2cb}
+.shop .finder{display:grid;grid-template-columns:1fr 42%;align-items:center;gap:6vw;padding:32px 0 48px;border-block:1px solid #fff2}
+.shop .finder img{width:100%;height:clamp(340px,38vw,520px);object-fit:cover;object-position:50% 48%;border-radius:10px}
+.shop .row,.shop .toolbar,#files,#lines{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.shop main :is(input,button,select,.btn){font:600 14px Manrope,Arial,sans-serif;min-height:46px;border-radius:30px;padding:10px 18px;border:1px solid #fff5;background:#171715;color:#fff6e9;max-width:100%}
+.shop input:not([type=checkbox]){min-width:0;flex:1}
+.shop main button,.shop .btn{cursor:pointer}
+.shop main button:disabled{opacity:.55;cursor:default}
+.shop main .primary,.shop main [aria-pressed=true]{background:#fff6e9;color:#171413}
+.shop main :is(button,.btn):hover{border-color:#f4d6b7}
+.shop main .primary:hover{background:#f4d6b7}
+.shop :focus-visible{outline:2px solid #f4d6b7;outline-offset:3px}
+.shop .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:26px 16px;margin:24px 0}
+.shop .event img,.shop .enlarge img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.shop .event:hover img{filter:brightness(1.1)}
+.shop .event p{margin-bottom:0;font-size:13px}
+.shop .back{display:block;margin-bottom:28px}
+.shop .toolbar{position:sticky;top:0;justify-content:space-between;background:#10100ff5;padding:14px 0;border-bottom:1px solid #fff2;z-index:2}
+.shop main .enlarge{width:100%;display:block;padding:0;border:0;border-radius:8px;cursor:zoom-in}
+.shop .enlarge img{object-fit:contain;aspect-ratio:1}
+.shop article .row{padding:10px 0}
+.shop article b{margin-right:auto}
+.shop main .heart{font-size:22px;padding:4px;width:46px}
+.shop dialog{margin:auto;background:#191917;border:1px solid #fff3;border-radius:18px;padding:20px;color:inherit;width:min(540px,94vw);max-height:92dvh}
+.shop:has(dialog[open]){overflow:hidden}
+.shop dialog::backdrop{background:#000c}
+.shop dialog .close{display:block;margin-left:auto;margin-bottom:10px}
+.shop #zoom{width:min(960px,96vw);padding:12px}
+.shop #zoom img{width:100%;display:block;object-fit:contain;max-height:66dvh;margin:10px auto}
+.shop #zoom .row{justify-content:center}
+.shop #lines button{display:flex;gap:10px;align-items:center;padding:4px 12px 4px 4px}
+.shop #lines img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.shop .notice,.shop [role=alert]{color:#f5c997}
+@media(max-width:700px){
+ body.shop{padding-top:16px}
+ .shop .finder{grid-template-columns:1fr;padding-block:24px;gap:12px}
+ .shop .finder img{height:240px}
+ .shop main :is(button,input,select,.btn){font-size:13px;padding:10px 13px}
+ .shop .row input{flex-basis:155px}
+ .shop .row{gap:7px}
+ .shop .toolbar{gap:4px}
+ .shop #zoom button{padding-inline:10px}
+}

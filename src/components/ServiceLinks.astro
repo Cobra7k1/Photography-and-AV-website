@@ -1,0 +1,15 @@
+---
+import { services } from '../data/services';
+import { locale } from '../lib/seo';
+const { es, prefix, path } = locale(Astro.url);
+---
+<nav aria-label={es?'Servicios de fotografía':'Photography services'}>
+  {Object.entries(services).filter(([key])=>key!==path).map(([key,item]) =>
+    <a href={prefix+key}>{item[es?'es':'en'][2]} ↗</a>
+  )}
+</nav>
+<style>
+  nav{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+  a{color:#fff6e9;text-decoration:none;border:1px solid #fff6e955;border-radius:30px;padding:10px 17px;font:500 14px Manrope,Arial,sans-serif}
+  a:hover,a:focus-visible{background:#fff6e9;color:#171413}
+</style>

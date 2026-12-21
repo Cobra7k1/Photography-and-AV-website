@@ -1,22 +1,27 @@
 ---
+import { businessDate as utahDate } from '../lib/calendarDefaults.js';
+import Icon from '../components/Icon.astro';
+import SmsLink from '../components/SmsLink.astro';
+import SiteNav from '../components/SiteNav.astro';
+import { locale } from '../lib/seo';
+import Seo from '../components/Seo.astro';
+const { es, prefix } = locale(Astro.url);
 // src/pages/calendario.astro
 import ContactForm from '../components/ContactForm.astro';
+const today = utahDate();
+const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+const cells = (monthStart.getDay() + 6) % 7 + new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={es?"es":"en"}>
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calendar - Reflections Audio Visual</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
-    <!-- ========================================== -->
-    <!-- 🔤 FONT MANROPE - IMPORTED FROM GOOGLE    -->
-    <!-- ========================================== -->
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
+    <Seo/>
+    <!-- is:global: las celdas del calendario se crean con JS,
+         así que no llevan el atributo de scope de Astro -->
+    <style is:global>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -85,7 +90,7 @@ import ContactForm from '../components/ContactForm.astro';
         }
 
         /* ========================================== */
-        /* 🔘 BOTÓN PROMO CODE                      */
+        /* BOTÓN PROMO CODE                           */
         /* ========================================== */
         .btn-promo {
             background: rgba(255, 255, 255, 0.05);
@@ -115,7 +120,7 @@ import ContactForm from '../components/ContactForm.astro';
         }
 
         /* ========================================== */
-        /* 🎯 MODAL DEL PROMO CODE                  */
+        /* MODAL DEL PROMO CODE                       */
         /* ========================================== */
         .promo-modal {
             display: none;
@@ -192,7 +197,7 @@ import ContactForm from '../components/ContactForm.astro';
             outline: none;
             transition: border 0.3s ease;
             text-align: center;
-            letter-spacing: 4px;
+            letter-spacing: 1px; min-width:0;
         }
 
         .promo-input-group input:focus {
@@ -252,7 +257,7 @@ import ContactForm from '../components/ContactForm.astro';
         }
 
         /* ========================================== */
-        /* 📅 CALENDARIO                            */
+        /* CALENDARIO                                 */
         /* ========================================== */
         .calendar-wrapper {
             background: #1a1a1a;
@@ -343,8 +348,10 @@ import ContactForm from '../components/ContactForm.astro';
         .calendar-grid .day-cell {
             aspect-ratio: 1;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 4px;
             font-family: 'Manrope', sans-serif;
             font-weight: 300;
             font-size: 0.95rem;
@@ -355,10 +362,43 @@ import ContactForm from '../components/ContactForm.astro';
             background: rgba(255, 255, 255, 0.03);
         }
 
+        .calendar-grid .day-cell .day-num {
+            line-height: 1;
+        }
+
+        /* Círculo de estado: verde oscuro / amarillo / rojo */
+        .calendar-grid .day-cell .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .calendar-grid .day-cell.available .status-dot {
+            background: #16a34a;
+            box-shadow: 0 0 6px rgba(22, 163, 74, 0.6);
+        }
+
+        .calendar-grid .day-cell.partial .status-dot {
+            background: #fbbf24;
+            box-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+        }
+
+        .calendar-grid .day-cell.unavailable .status-dot {
+            background: #dc2626;
+            box-shadow: 0 0 6px rgba(220, 38, 38, 0.6);
+        }
+
+        .calendar-grid .day-cell.past .status-dot,
+        .calendar-grid .day-cell.empty .status-dot {
+            display: none;
+        }
+
         .calendar-grid .day-cell.available {
             color: #4ade80;
             background: rgba(74, 222, 128, 0.1);
-            border-color: #4ade80;
+            border-color: rgba(74, 222, 128, 0.45);
         }
 
         .calendar-grid .day-cell.available:hover {
@@ -370,7 +410,7 @@ import ContactForm from '../components/ContactForm.astro';
         .calendar-grid .day-cell.partial {
             color: #fbbf24;
             background: rgba(251, 191, 36, 0.1);
-            border-color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.45);
         }
 
         .calendar-grid .day-cell.partial:hover {
@@ -382,7 +422,7 @@ import ContactForm from '../components/ContactForm.astro';
         .calendar-grid .day-cell.unavailable {
             color: #f87171;
             background: rgba(248, 113, 113, 0.1);
-            border-color: #f87171;
+            border-color: rgba(248, 113, 113, 0.45);
             cursor: not-allowed;
         }
 
@@ -426,9 +466,9 @@ import ContactForm from '../components/ContactForm.astro';
             border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .legend-dot.green { background: #4ade80; }
+        .legend-dot.green { background: #16a34a; }
         .legend-dot.yellow { background: #fbbf24; }
-        .legend-dot.red { background: #f87171; }
+        .legend-dot.red { background: #dc2626; }
 
         .contact-wrapper {
             margin-top: 50px;
@@ -437,7 +477,7 @@ import ContactForm from '../components/ContactForm.astro';
         }
 
         /* ========================================== */
-        /* 📱 RESPONSIVE                            */
+        /* RESPONSIVE                                 */
         /* ========================================== */
         @media (max-width: 640px) {
             .container { padding: 20px 12px; }
@@ -457,47 +497,86 @@ import ContactForm from '../components/ContactForm.astro';
             .promo-input-group { flex-direction: column; }
             .promo-input-group .btn-accept { width: 100%; }
         }
+        #contact-choice {
+            width: min(410px, 92vw);
+            margin: auto;
+            padding: 32px 24px 20px;
+            border: 1px solid #ffffff30;
+            border-radius: 22px;
+            background: #181715;
+            color: #fff6e9;
+            text-align: center;
+        }
+        #contact-choice::backdrop { background: #000b; backdrop-filter: blur(5px); }
+        #contact-choice h2 { font: 28px/1.15 Georgia, serif; margin: 12px 0 24px; }
+        #choice-date { font-size: 15px; color: #f4d6b7; }
+        #contact-choice :is(a,button) {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 48px;
+            margin-top: 10px;
+            border-radius: 30px;
+            border: 1px solid #fff6e980;
+            background: transparent;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            font: 600 15px Manrope, sans-serif;
+        }
+        #contact-choice #choice-sms { background: #fff6e9; color: #171413; }
+        #contact-choice #choice-cancel { border: none; color: #d6cfc8; font-size: 14px; }
+        #contact-choice :is(a,button):hover { text-decoration: underline; }
+        #contact-choice :focus-visible, #pubCalendarGrid button:focus-visible {
+            outline: 2px solid #f4d6b7;
+            outline-offset: 3px;
+        }
+        body:has(#contact-choice[open]) { overflow: hidden; }
     </style>
 </head>
 <body>
+    <SiteNav/>
     <div class="container">
         <!-- ===== HEADER ===== -->
         <div class="header-calendar">
-            <h1><i class="fas fa-calendar-alt"></i> Availability</h1>
+            <h1><Icon name="calendar-alt"/> {es ? "Disponibilidad" : "Availability"}</h1>
             <div class="header-actions">
                 <button id="promoBtn" class="btn-promo">
-                    <i class="fas fa-key"></i> Promo Code
+                    <Icon name="key"/> {es ? "Administración" : "Admin"}
                 </button>
-                <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+                <a href={prefix + '/'} class="btn-back"><Icon name="arrow-left"/> {es ? "Volver al inicio" : "Back to Portfolio"}</a>
             </div>
         </div>
 
         <!-- ===== CALENDARIO ===== -->
         <div class="calendar-wrapper">
-            <div class="icono"><i class="fas fa-calendar-check"></i></div>
-            <h2>Session Calendar</h2>
-            <p class="descripcion">Select an available date for your photography session</p>
+            <div class="icono"><Icon name="calendar-check"/></div>
+            <h2>{es ? "Calendario de sesiones" : "Session Calendar"}</h2>
+            <p class="descripcion">{es ? "Elige una fecha para consultar horarios por SMS o correo electrónico." : "Select a date to ask about session times by text or email."}</p>
 
             <div class="calendar-nav">
                 <button id="pubPrevMonth">‹</button>
-                <span class="month-year" id="pubMonthYear">September 2026</span>
+                <span class="month-year" id="pubMonthYear">{today.toLocaleDateString(es ? 'es' : 'en', {month:'long',year:'numeric'})}</span>
                 <button id="pubNextMonth">›</button>
             </div>
 
             <div class="calendar-grid" id="pubCalendarGrid">
-                <div class="day-header">Mon</div>
-                <div class="day-header">Tue</div>
-                <div class="day-header">Wed</div>
-                <div class="day-header">Thu</div>
-                <div class="day-header">Fri</div>
-                <div class="day-header">Sat</div>
-                <div class="day-header">Sun</div>
+                <div class="day-header">{es ? "Lun" : "Mon"}</div>
+                <div class="day-header">{es ? "Mar" : "Tue"}</div>
+                <div class="day-header">{es ? "Mié" : "Wed"}</div>
+                <div class="day-header">{es ? "Jue" : "Thu"}</div>
+                <div class="day-header">{es ? "Vie" : "Fri"}</div>
+                <div class="day-header">{es ? "Sáb" : "Sat"}</div>
+                <div class="day-header">{es ? "Dom" : "Sun"}</div>
+                {Array.from({length: cells}, () => <div class="day-cell empty" aria-hidden="true"></div>)}
             </div>
 
             <div class="legend">
-                <div class="legend-item"><span class="legend-dot green"></span> Available</div>
-                <div class="legend-item"><span class="legend-dot yellow"></span> Partial Availability</div>
-                <div class="legend-item"><span class="legend-dot red"></span> Not Available</div>
+                <div class="legend-item"><span class="legend-dot green"></span> {es ? "Disponible" : "Available"}</div>
+                <div class="legend-item"><span class="legend-dot yellow"></span> {es ? "Disponibilidad parcial · Consulta horarios" : "Partially Available · Ask for times"}</div>
+                <div class="legend-item"><span class="legend-dot red"></span> {es ? "Sin disponibilidad" : "Not Available"}</div>
             </div>
         </div>
 
@@ -508,40 +587,42 @@ import ContactForm from '../components/ContactForm.astro';
     </div>
 
     <!-- ========================================== -->
-    <!-- 🎯 MODAL DEL PROMO CODE                   -->
+    <!-- MODAL DEL PROMO CODE                       -->
     <!-- ========================================== -->
     <div class="promo-modal" id="promoModal">
         <div class="promo-modal-content">
-            <div class="icon">🔑</div>
-            <h2>Enter Promo Code</h2>
-            <p>Please enter the administrator access code</p>
+            <div class="icon"><Icon name="key"/></div>
+            <h2>{es ? "Acceso de administrador" : "Admin sign-in"}</h2>
+            <p>{es ? "Acceso de administrador de administrador" : "Please enter the administrator access code"}</p>
             <div class="promo-input-group">
-                <input type="password" id="promoInput" placeholder="• • • •" maxlength="4" autocomplete="off">
-                <button class="btn-accept" id="promoAccept">Accept</button>
+                <input type="password" id="promoInput" placeholder="• • • •" maxlength="256" autocomplete="current-password" aria-label={es ? "Clave de administrador" : "Admin key"}>
+                <button class="btn-accept" id="promoAccept">{es ? "Aceptar" : "Accept"}</button>
             </div>
             <div class="promo-error" id="promoError"></div>
-            <button class="btn-cancel" id="promoCancel">Cancel</button>
+            <button class="btn-cancel" id="promoCancel">{es ? "Cancelar" : "Cancel"}</button>
         </div>
     </div>
 
-    <script>
-        // ============================================
-        // 🗓️ AVAILABILITY DATA (hardcoded)
-        // ============================================
-        const fechasDisponibilidad = {
-            "2026-08-10": "unavailable",
-            "2026-08-15": "partial",
-            "2026-08-20": "unavailable",
-            "2026-08-25": "partial",
-            "2026-08-30": "unavailable",
-            "2026-09-01": "unavailable",
-            "2026-09-02": "unavailable",
-            "2026-09-05": "partial",
-            "2026-09-10": "unavailable",
-            "2026-09-12": "unavailable"
-        };
+    <dialog id="contact-choice" aria-labelledby="choice-title" aria-describedby="choice-date">
+        <p id="choice-date"></p>
+        <h2 id="choice-title">{es ? '¿Cómo prefieres contactarme?' : 'How would you like to get in touch?'}</h2>
+        <a id="choice-sms"><Icon name="comment-dots"/>{es ? 'Enviar SMS' : 'Text me (SMS)'}</a>
+        <button type="button" id="choice-email"><Icon name="envelope"/>{es ? 'Correo electrónico' : 'Email'}</button>
+        <button type="button" id="choice-cancel">{es ? 'Cancelar' : 'Cancel'}</button>
+    </dialog>
 
-        const hoy = new Date();
+    <script>
+  import { businessDate, defaultAvailability } from '../lib/calendarDefaults.js';
+        const spanish = document.documentElement.lang === 'es';
+        // ============================================
+        // AVAILABILITY DATA
+        // Se carga desde /api/disponibilidad, que lee el mismo
+        // almacén que el panel admin (Netlify Blobs). Esto hace
+        // que el admin controle lo que se muestra aquí.
+        // ============================================
+        let fechasDisponibilidad = {};
+
+        const hoy = businessDate();
         const currentYear = hoy.getFullYear();
         const currentMonth = hoy.getMonth();
         const currentDay = hoy.getDate();
@@ -555,12 +636,29 @@ import ContactForm from '../components/ContactForm.astro';
 
         function getEstadoFecha(year, month, day) {
             const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            return fechasDisponibilidad[key] || 'available';
+            return fechasDisponibilidad[key] || defaultAvailability(year, month, day, hoy);
+        }
+
+        // Trae la disponibilidad real del servidor y repinta.
+        async function cargarDisponibilidad() {
+            try {
+                const response = await fetch('/api/disponibilidad', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) return;
+                const data = await response.json();
+                if (data && data.fechas && typeof data.fechas === 'object') {
+                    fechasDisponibilidad = data.fechas;
+                    renderPublicCalendar(viewYear, viewMonth);
+                }
+            } catch (error) {
+                console.warn('No se pudo cargar la disponibilidad:', error);
+            }
         }
 
         function renderPublicCalendar(year, month) {
-            const months = ['January', 'February', 'March', 'April', 'May', 'June', 
-                           'July', 'August', 'September', 'October', 'November', 'December'];
+            const months = Array.from({length:12}, (_,i) =>
+                new Date(year,i,1).toLocaleString(document.documentElement.lang,{month:'long'}));
             
             document.getElementById('pubMonthYear').textContent = `${months[month]} ${year}`;
             
@@ -581,22 +679,44 @@ import ContactForm from '../components/ContactForm.astro';
             }
             
             for (let day = 1; day <= daysInMonth; day++) {
-                const cell = document.createElement('div');
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.disabled = true;
                 cell.className = 'day-cell';
-                cell.textContent = day;
                 
                 const dateObj = new Date(year, month, day);
                 const isPast = dateObj < new Date(currentYear, currentMonth, currentDay);
                 const isBeyond = (year > maxYearGlobal) || (year === maxYearGlobal && month > maxMonthFinal);
+                
+                // Número del día
+                const num = document.createElement('span');
+                num.className = 'day-num';
+                num.textContent = day;
+                cell.appendChild(num);
+                
+                // Círculo de estado (verde oscuro / amarillo / rojo)
+                const dot = document.createElement('span');
+                dot.className = 'status-dot';
+                cell.appendChild(dot);
                 
                 if (isPast || isBeyond) {
                     cell.classList.add('past');
                 } else {
                     const estado = getEstadoFecha(year, month, day);
                     cell.classList.add(estado);
-                    if (estado !== 'unavailable' && estado !== 'past') {
+                    // Título accesible con el estado real del día
+                    const etiquetas = {
+                        available: spanish ? 'Disponible' : 'Available',
+                        partial: spanish ? 'Disponibilidad parcial' : 'Partial availability',
+                        unavailable: spanish ? 'Sin disponibilidad' : 'Not available'
+                    };
+                    cell.title = `${day} ${months[month]} ${year} — ${etiquetas[estado] || estado}`;
+                    cell.setAttribute('aria-label', cell.title);
+                    if (estado !== 'unavailable') {
+                        cell.disabled = false;
+                        cell.setAttribute('aria-haspopup', 'dialog');
                         cell.style.cursor = 'pointer';
-                        cell.addEventListener('click', () => selectPublicDate(day, months[month], year));
+                        cell.addEventListener('click', () => selectPublicDate(day, month, year));
                     }
                 }
                 
@@ -604,21 +724,42 @@ import ContactForm from '../components/ContactForm.astro';
             }
         }
 
+        const choice = document.querySelector<HTMLDialogElement>('#contact-choice')!;
+        const choiceSms = document.querySelector<HTMLAnchorElement>('#choice-sms')!;
+        const dateInput = document.querySelector<HTMLInputElement>('#date')!;
+        let selectedDate = '';
+
+        document.getElementById('choice-cancel')!.addEventListener('click', () => choice.close());
+        choiceSms.addEventListener('click', () => {
+            document.querySelector<HTMLAnchorElement>('.sms-link')!.href = choiceSms.href;
+            choice.close();
+        });
+        document.getElementById('choice-email')!.addEventListener('click', () => {
+            choice.close();
+            dateInput.value = selectedDate;
+            document.getElementById('name')?.focus({ preventScroll: true });
+            document.getElementById('contact')?.scrollIntoView({
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                block: 'start'
+            });
+        });
+
         function selectPublicDate(day, month, year) {
-            const dateStr = `${day} ${month}, ${year}`;
-            const dateInput = document.querySelector('#date');
-            if (dateInput) {
-                const monthNum = new Date(`${month} 1, ${year}`).getMonth() + 1;
-                const monthStr = monthNum.toString().padStart(2, '0');
-                const dayStr = day.toString().padStart(2, '0');
-                dateInput.value = `${year}-${monthStr}-${dayStr}`;
-                
-                const form = dateInput.closest('form');
-                if (form) {
-                    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-                showNotification(`📅 Selected date: ${dateStr}`);
+            const dateStr = new Date(year,month,day).toLocaleDateString(document.documentElement.lang,{dateStyle:"long"});
+            const sms = document.querySelector<HTMLAnchorElement>('.sms-link');
+            if (sms) {
+                const regularMessage = spanish
+                    ? `¡Hola, Reflections Studio! ¿Qué horarios tienen disponibles para una sesión el ${dateStr}?`
+                    : `Hi Reflections Studio! What session times are available on ${dateStr}?`;
+                const partialMessage = spanish
+                    ? `¡Hola, Reflections Studio! Vi que hay disponibilidad parcial el ${dateStr}. ¿Qué horarios tienen?`
+                    : `Hi Reflections Studio! I noticed you have partial availability on ${dateStr}. What times do you have available?`;
+                const message = getEstadoFecha(year, month, day) === 'partial' ? partialMessage : regularMessage;
+                choiceSms.href = sms.href.replace(/body=.*/, 'body=' + encodeURIComponent(message));
             }
+            selectedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            document.getElementById('choice-date')!.textContent = dateStr;
+            choice.showModal();
         }
 
         function showNotification(message) {
@@ -670,7 +811,7 @@ import ContactForm from '../components/ContactForm.astro';
 
             if (nextYearCheck > maxYearGlobal || 
                 (nextYearCheck === maxYearGlobal && nextMonthFinal > maxMonthFinal)) {
-                showNotification('📅 No more dates available for the next 6 months');
+                showNotification(spanish ? 'Solo puedes consultar los próximos seis meses' : 'No more dates available for the next 6 months');
                 return;
             }
 
@@ -680,9 +821,16 @@ import ContactForm from '../components/ContactForm.astro';
         });
 
         renderPublicCalendar(viewYear, viewMonth);
+        // Pintar primero (rápido) y luego sincronizar con lo que guardó el admin
+        cargarDisponibilidad();
+
+        // Refrescar al volver a la pestaña, por si el admin cambió algo
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) cargarDisponibilidad();
+        });
 
         // ============================================
-        // 🔐 PROMO CODE LOGIC
+        // PROMO CODE LOGIC
         // ============================================
         const promoBtn = document.getElementById('promoBtn');
         const promoModal = document.getElementById('promoModal');
@@ -690,7 +838,6 @@ import ContactForm from '../components/ContactForm.astro';
         const promoAccept = document.getElementById('promoAccept');
         const promoCancel = document.getElementById('promoCancel');
         const promoError = document.getElementById('promoError');
-        const CORRECT_CODE = '2275';
 
         // Abrir modal
         promoBtn.addEventListener('click', () => {
@@ -699,6 +846,9 @@ import ContactForm from '../components/ContactForm.astro';
             promoError.textContent = '';
             promoInput.focus();
         });
+
+        const loginForEvents = location.hash === '#admin-eventos';
+        if (loginForEvents) promoBtn.click();
 
         // Cerrar modal (cancel)
         promoCancel.addEventListener('click', () => {
@@ -715,20 +865,25 @@ import ContactForm from '../components/ContactForm.astro';
         });
 
         // Verificar código
-        function verifyCode() {
-            const code = promoInput.value.trim();
-            if (code === CORRECT_CODE) {
-                // Redirigir al admin calendar
-                window.location.href = '/admin-calendario';
-            } else {
-                promoError.textContent = '❌ Invalid code. Please try again.';
-                promoInput.value = '';
+        async function verifyCode() {
+            if (promoAccept.disabled) return;
+            promoAccept.disabled = true;
+            try {
+                const response = await fetch('/api/calendar-session', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: promoInput.value.trim() })
+                });
+                if (response.ok) {
+                    location.assign(loginForEvents ? '/admin-eventos' : '/admin-calendario');
+                    return;
+                }
+                promoError.textContent = spanish ? 'No se pudo iniciar sesión.' : 'Sign-in failed.';
                 promoInput.focus();
-                // Shake animation
-                promoInput.style.borderColor = '#f87171';
-                setTimeout(() => {
-                    promoInput.style.borderColor = '#2a2a2a';
-                }, 1000);
+            } catch {
+                promoError.textContent = spanish ? 'Comprueba tu conexión.' : 'Check your connection.';
+            } finally {
+                promoInput.value = '';
+                promoAccept.disabled = false;
             }
         }
 
@@ -750,5 +905,6 @@ import ContactForm from '../components/ContactForm.astro';
             }
         });
     </script>
+<SmsLink/>
 </body>
 </html>

@@ -1,0 +1,396 @@
+---
+// src/components/AdminCalendar.astro
+import disponibilidadData from '../data/disponibilidad.json';
+---
+
+<!-- Este componente se renderiza en el cliente -->
+<div id="admin-calendar-root" data-fechas={JSON.stringify(disponibilidadData.fechas)}></div>
+
+<style>
+  .admin-calendar-wrapper {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    background: #1a1a1a;
+    border-radius: 16px;
+    padding: 24px 20px;
+    border: 1px solid #333;
+  }
+
+  .admin-calendar-wrapper h2 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .admin-calendar-wrapper .subtitle {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .admin-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 500px;
+    margin: 0 auto 16px;
+    padding: 0 4px;
+  }
+
+  .admin-nav button {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: white;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+  }
+
+  .admin-nav button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #f59e0b;
+  }
+
+  .admin-nav .month-year {
+    color: #aaa;
+    font-size: 1.1rem;
+    font-weight: 300;
+    min-width: 160px;
+    text-align: center;
+  }
+
+  .admin-table {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    border-collapse: collapse;
+  }
+
+  .admin-table th {
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #333;
+  }
+
+  .admin-table td {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 400;
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 0.95rem;
+    border-bottom: 1px solid #222;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .admin-table td.available {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.1);
+  }
+
+  .admin-table td.available:hover {
+    background: rgba(74, 222, 128, 0.25);
+    transform: scale(1.05);
+  }
+
+  .admin-table td.partial {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.15);
+  }
+
+  .admin-table td.partial:hover {
+    background: rgba(251, 191, 36, 0.3);
+    transform: scale(1.05);
+  }
+
+  .admin-table td.unavailable {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+  }
+
+  .admin-table td.unavailable:hover {
+    background: rgba(248, 113, 113, 0.25);
+    transform: scale(1.05);
+  }
+
+  .admin-table td.past {
+    color: #333;
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+
+  .admin-table td.empty {
+    color: #222;
+  }
+
+  .admin-table td .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: 4px;
+  }
+
+  .admin-table td .status-dot.green { background: #4ade80; }
+  .admin-table td .status-dot.yellow { background: #fbbf24; }
+  .admin-table td .status-dot.red { background: #f87171; }
+
+  .save-status {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: #666;
+    min-height: 24px;
+  }
+
+  .save-status.saving {
+    color: #fbbf24;
+  }
+
+  .save-status.saved {
+    color: #4ade80;
+  }
+
+  .save-status.error {
+    color: #f87171;
+  }
+
+  @media (max-width: 640px) {
+    .admin-table td {
+      padding: 6px 2px;
+      font-size: 0.8rem;
+    }
+    .admin-table th {
+      font-size: 0.6rem;
+      padding: 6px 2px;
+    }
+    .admin-nav .month-year {
+      font-size: 0.9rem;
+      min-width: 120px;
+    }
+    .admin-nav button {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    .admin-calendar-wrapper {
+      padding: 16px 12px;
+    }
+  }
+</style>
+
+<script>
+  import { businessDate, defaultAvailability } from '../lib/calendarDefaults.js';
+  // Obtener datos del atributo data-fechas
+  const root = document.getElementById('admin-calendar-root');
+  const fechasIniciales = JSON.parse(root.dataset.fechas);
+  
+  // Configuración inicial
+  const hoy = businessDate();
+  const currentYear = hoy.getFullYear();
+  const currentMonth = hoy.getMonth();
+  const currentDay = hoy.getDate();
+  
+  const maxMonthGlobal = currentMonth + 6;
+  const maxYearGlobal = currentYear + Math.floor(maxMonthGlobal / 12);
+  const maxMonthFinal = maxMonthGlobal % 12;
+  
+  let viewYear = currentYear;
+  let viewMonth = currentMonth;
+  let fechas = { ...fechasIniciales };
+  let isSaving = false;
+  
+  // Crear elementos DOM
+  const wrapper = document.createElement('div');
+  wrapper.className = 'admin-calendar-wrapper';
+  
+  wrapper.innerHTML = `
+    <h2>
+      <i class="fas fa-calendar-edit" style="color: #f59e0b;"></i>
+      Gestión de fechas
+    </h2>
+    <p class="subtitle">Haz clic en una fecha para cambiar su estado</p>
+    
+    <div class="admin-nav">
+      <button id="adminPrevMonth">‹</button>
+      <span class="month-year" id="adminMonthYear">Agosto 2026</span>
+      <button id="adminNextMonth">›</button>
+    </div>
+    
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>LUN</th><th>MAR</th><th>MIÉ</th>
+          <th>JUE</th><th>VIE</th><th>SÁB</th><th>DOM</th>
+        </tr>
+      </thead>
+      <tbody id="adminCalendarBody"></tbody>
+    </table>
+    
+    <div class="save-status" id="saveStatus">Los cambios se guardan automáticamente</div>
+  `;
+  
+  root.replaceWith(wrapper);
+  
+  // Funciones
+  function getEstadoFecha(year, month, day) {
+    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return fechas[key] || defaultAvailability(year, month, day, hoy);
+  }
+  
+  function getNextEstado(current) {
+    const estados = ['available', 'partial', 'unavailable'];
+    const idx = estados.indexOf(current);
+    return estados[(idx + 1) % estados.length];
+  }
+  
+  async function guardarCambios() {
+    if (isSaving) return;
+    isSaving = true;
+    
+    const saveStatus = document.getElementById('saveStatus');
+    saveStatus.textContent = '⏳ Guardando cambios...';
+    saveStatus.className = 'save-status saving';
+    
+    try {
+      const response = await fetch('/api/guardar-disponibilidad', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fechas })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        fechas = data.fechas;
+        saveStatus.textContent = '¡Cambios guardados!';
+        saveStatus.className = 'save-status saved';
+        setTimeout(() => {
+          saveStatus.textContent = 'Los cambios se guardan automáticamente';
+          saveStatus.className = 'save-status';
+        }, 3000);
+      } else {
+        throw new Error('Error al guardar');
+      }
+    } catch (error) {
+      saveStatus.textContent = 'Error al guardar. Reintentando...';
+      saveStatus.className = 'save-status error';
+      setTimeout(() => guardarCambios(), 3000);
+    }
+    
+    isSaving = false;
+  }
+  
+  function renderCalendar(year, month) {
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    
+    document.getElementById('adminMonthYear').textContent = `${months[month]} ${year}`;
+    
+    const firstDay = new Date(year, month, 1).getDay();
+    let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+    let html = '';
+    let dayCount = 1;
+    
+    for (let row = 0; row < 6; row++) {
+      html += '<tr>';
+      for (let col = 0; col < 7; col++) {
+        if (row === 0 && col < startOffset) {
+          html += `<td class="empty"></td>`;
+        } else if (dayCount > daysInMonth) {
+          html += `<td class="empty"></td>`;
+        } else {
+          const dateObj = new Date(year, month, dayCount);
+          const isPast = dateObj < new Date(currentYear, currentMonth, currentDay);
+          const isBeyond = (year > maxYearGlobal) || (year === maxYearGlobal && month > maxMonthFinal);
+          
+          let className = '';
+          let onclick = '';
+          let statusDot = '';
+          
+          if (isPast || isBeyond) {
+            className = 'past';
+          } else {
+            const estado = getEstadoFecha(year, month, dayCount);
+            className = estado;
+            
+            if (estado === 'available') statusDot = '<span class="status-dot green"></span>';
+            else if (estado === 'partial') statusDot = '<span class="status-dot yellow"></span>';
+            else if (estado === 'unavailable') statusDot = '<span class="status-dot red"></span>';
+            
+            onclick = `onclick="handleDateClick(${year}, ${month}, ${dayCount})"`;
+          }
+          
+          html += `<td class="${className}" ${onclick}>${dayCount} ${statusDot}</td>`;
+          dayCount++;
+        }
+      }
+      html += '</tr>';
+      if (dayCount > daysInMonth) break;
+    }
+    
+    document.getElementById('adminCalendarBody').innerHTML = html;
+  }
+  
+  // Handler global
+  window.handleDateClick = function(year, month, day) {
+    const currentState = getEstadoFecha(year, month, day);
+    const nextState = getNextEstado(currentState);
+    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    
+    if (nextState === defaultAvailability(year, month, day, hoy)) {
+      delete fechas[key];
+    } else {
+      fechas[key] = nextState;
+    }
+    
+    renderCalendar(viewYear, viewMonth);
+    guardarCambios();
+  };
+  
+  document.getElementById('adminPrevMonth').addEventListener('click', () => {
+    if (viewMonth === 0) { viewYear--; viewMonth = 11; }
+    else { viewMonth--; }
+    renderCalendar(viewYear, viewMonth);
+  });
+  
+  document.getElementById('adminNextMonth').addEventListener('click', () => {
+    const nextMonthCheck = viewMonth + 1;
+    const nextYearCheck = viewYear + Math.floor(nextMonthCheck / 12);
+    const nextMonthFinal = nextMonthCheck % 12;
+    
+    if (nextYearCheck > maxYearGlobal || 
+        (nextYearCheck === maxYearGlobal && nextMonthFinal > maxMonthFinal)) {
+      const saveStatus = document.getElementById('saveStatus');
+      saveStatus.textContent = 'No hay más fechas disponibles';
+      saveStatus.className = 'save-status';
+      setTimeout(() => {
+        saveStatus.textContent = 'Los cambios se guardan automáticamente';
+        saveStatus.className = 'save-status';
+      }, 3000);
+      return;
+    }
+    
+    if (viewMonth === 11) { viewYear++; viewMonth = 0; }
+    else { viewMonth++; }
+    renderCalendar(viewYear, viewMonth);
+  });
+  
+  // Render inicial
+  renderCalendar(viewYear, viewMonth);
+</script>

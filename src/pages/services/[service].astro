@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import SiteNav from '../../components/SiteNav.astro';
+import SmsLink from '../../components/SmsLink.astro';
+import Seo from '../../components/Seo.astro';
+import ServiceLinks from '../../components/ServiceLinks.astro';
+import { locale } from '../../lib/seo';
+import { services } from '../../data/services';
+import wedding from '../../images/fotos/engagement-ring-close-up.jpg';
+import proposal from '../../images/fotos/mountain-lake-proposal.jpg';
+import maternity from '../../images/fotos/maternity-couple-white-backdrop.png';
+import portrait from '../../images/fotos/seated-studio-portrait.jpg';
+
+const { es, prefix, path } = locale(Astro.url);
+if (!Object.hasOwn(services, path)) return new Response('Not found', {status:404});
+const key = path as keyof typeof services;
+const photos = {
+  '/services/weddings': [wedding, 'Couple showing an engagement ring', 'Pareja mostrando su anillo de compromiso'],
+  '/services/proposals': [proposal, 'Proposal on a lakeside dock', 'Propuesta en un muelle junto al lago'],
+  '/services/maternity': [maternity, 'Expectant parents embracing', 'Futuros padres abrazados'],
+  '/services/portraits': [portrait, 'Seated studio portrait', 'Retrato en una silla de estudio']
+} as const;
+const [photo, enAlt, esAlt] = photos[key];
+const [title,,, question, intro, details] = services[key][es?'es':'en'];
+---
+<!doctype html>
+<html lang={es?'es':'en'}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <Seo photo={photo} alt={es?esAlt:enAlt}/>
+  </head>
+  <body>
+    <SiteNav/>
+    <main>
+      <article>
+        <Image src={photo} alt={es?esAlt:enAlt} width={1000} height={key==='/services/portraits'?1500:undefined}
+          widths={[400,640,800,1000]} sizes="(max-width:760px) 90vw, 42vw" format="webp" fetchpriority="high" loading="eager"/>
+        <div>
+          <small>Salt Lake City · Provo · Ogden</small>
+          <h1>{title}</h1>
+          <h2>{question}</h2>
+          <p>{intro}</p><p>{details}</p>
+          <a class="cta" href={prefix+'/calendario'}>{es?'Consultar fechas':'Check availability'} ↗</a>
+          <a href={prefix+'/galeria-fotos'}>{es?'Ver galería':'View gallery'} →</a>
+        </div>
+      </article>
+      <ServiceLinks/>
+    </main>
+    <SmsLink/>
+  </body>
+</html>
+<style>
+  body{margin:0;padding:32px 5vw;background:#10100f;color:#faf5eb;font:16px/1.65 Manrope,Arial,sans-serif}
+  main{max-width:1240px;margin:auto}
+  article{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;margin:6vh 0}
+  img{width:100%;height:auto;max-height:78vh;object-fit:cover;object-position:center 24%;border-radius:10px}
+  h1{font:normal clamp(40px,5vw,78px)/1 Georgia,serif;letter-spacing:-.04em;margin:22px 0 32px}
+  h2{font-size:20px}
+  small{letter-spacing:.12em;text-transform:uppercase;color:#f4d6b7}
+  p{color:#d5d0ca}
+  a{display:inline-block;color:inherit;font-weight:600;font-size:14px;margin:8px 14px 8px 0}
+  .cta{background:#fff6e9;color:#171413;padding:14px 22px;border-radius:40px;text-decoration:none}
+  @media(max-width:760px){article{grid-template-columns:1fr;margin:24px 0}img{max-height:48svh}small{font-size:11px}}
+</style>

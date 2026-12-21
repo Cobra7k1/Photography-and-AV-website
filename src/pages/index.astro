@@ -1,561 +1,139 @@
 ---
-// Esto es la "frontera" (frontmatter) de Astro
-// Aquí puedes poner lógica, pero por ahora lo dejamos vacío
+import { Image } from 'astro:assets';
+import SmsLink from '../components/SmsLink.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import SiteNav from '../components/SiteNav.astro';
+import audioCover from '../images/music-production-workstation.jpg';
+import cover from '../images/fotos/sunset-engagement-red-floral-arch.jpg';
+import videoCover from '../images/fotos/golden-hour-couple-portrait.jpg';
+import portrait from '../images/fotos/seated-studio-portrait.jpg';
+import lakeProposal from '../images/fotos/mountain-lake-proposal.jpg';
+import { testimonials } from '../data/testimonials';
+import { locale } from '../lib/seo';
+import Seo from '../components/Seo.astro';
+const cards = { widths: [360, 540, 760, 900], sizes:'(max-width: 760px) 88vw, (max-width: 1700px) 29vw, 490px', format:'webp' as const, quality:78 };
+const { es, prefix } = locale(Astro.url);
+if (!es && Astro.cookies.get('language')?.value === 'es') {
+  return new Response(null, {status:302, headers:{Location:'/es/' + Astro.url.search, 'Cache-Control':'private, no-store'}});
+}
+Astro.response.headers.set('Vary','Cookie');
 ---
-
-<!DOCTYPE html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Reflections Audio Visual - Fotografía y Video Profesional</title>
-    
-    <!-- ===== FONT AWESOME PARA ÍCONOS ===== -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
-    <!-- ========================================== -->
-    <!-- 🔤 FUENTE MANROPE - IMPORTADA DESDE GOOGLE -->
-    <!-- ========================================== -->
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-      /* ========================================== */
-      /* 📏 SISTEMA DE TAMAÑOS - MANROPE          */
-      /* ========================================== */
-      
-      /* Títulos principales - Ultraligeros y elegantes */
-      h1 {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 200;
-        font-size: 4rem;
-        letter-spacing: 2px;
-        line-height: 1.1;
-        color: #f5f3f0;
-        margin-bottom: 10px;
-      }
-
-      /* Subtítulos */
-      h2 {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 300;
-        font-size: 2.8rem;
-        line-height: 1.2;
-        color: #ece8e4;
-      }
-
-      /* Encabezados de sección */
-      h3 {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 400;
-        font-size: 2rem;
-        line-height: 1.3;
-        color: #f0ede8;
-      }
-
-      /* ========================================== */
-      /* 🎨 ESTILOS DEL PORTAFOLIO                */
-      /* ========================================== */
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      
-      body {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 300;
-        background: #0a0a0a;
-        color: #ece8e4;
-        min-height: 100vh;
-        padding: 40px 20px;
-      }
-      
-      .container {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      
-      .subtitulo {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 200;
-        font-style: italic;
-        font-size: 1.3rem;
-        color: #d5d0ca;
-        margin-bottom: 40px;
-        border-bottom: 1px solid #2a2a2a;
-        padding-bottom: 20px;
-        letter-spacing: 0.5px;
-      }
-      
-      .galeria {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 20px;
-      }
-      
-      .galeria-item {
-        position: relative;
-        overflow: hidden;
-        border-radius: 12px;
-        background: #1a1a1a;
-        aspect-ratio: 4 / 3;
-        cursor: pointer;
-      }
-      
-      .galeria-item a {
-        display: block;
-        width: 100%;
-        height: 100%;
-        text-decoration: none;
-      }
-      
-      .galeria-item img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-      }
-      
-      .galeria-item:hover img {
-        transform: scale(1.05);
-      }
-      
-      /* ========================================== */
-      /* 🔥 OVERLAY - SIEMPRE VISIBLE CON MANROPE */
-      /* ========================================== */
-      .galeria-item .overlay {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 24px;
-        background: linear-gradient(transparent, rgba(0,0,0,0.85));
-        opacity: 1;
-        transition: opacity 0.3s ease;
-        pointer-events: none;
-      }
-      
-      .galeria-item .overlay h3 {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 300;
-        font-size: 1.4rem;
-        letter-spacing: 1px;
-        color: #f5f3f0;
-        text-shadow: 0 2px 12px rgba(0,0,0,0.8);
-      }
-      
-      /* Mensaje si no hay fotos */
-      .sin-fotos {
-        text-align: center;
-        padding: 60px 20px;
-        color: #8a8580;
-        border: 2px dashed #2a2a2a;
-        border-radius: 16px;
-        grid-column: 1 / -1;
-        font-family: 'Manrope', sans-serif;
-        font-weight: 300;
-      }
-      
-      .sin-fotos span {
-        font-size: 3rem;
-        display: block;
-        margin-bottom: 16px;
-        color: #8a8580;
-      }
-      
-      .sin-fotos code {
-        font-family: 'Manrope', sans-serif;
-        font-weight: 400;
-        background: #1a1a1a;
-        padding: 2px 8px;
-        border-radius: 4px;
-        color: #b5aea6;
-      }
-
-      /* ========================================== */
-      /* 🔘 BOTÓN DEL CALENDARIO CON MANROPE      */
-      /* ========================================== */
-      .btn-calendar-float {
-        position: fixed;
-        top: 24px;
-        right: 24px;
-        background: #2a2a2a;
-        border: 1px solid #3a3a3a;
-        border-radius: 50px;
-        padding: 14px 28px 14px 24px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        color: #f5f3f0;
-        font-family: 'Manrope', sans-serif;
-        font-weight: 500;
-        font-size: 1rem;
-        letter-spacing: 0.5px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        z-index: 9999;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-      }
-
-      .btn-calendar-float i {
-        font-size: 1.4rem;
-        color: #d5d0ca;
-        transition: transform 0.3s ease;
-      }
-
-      .btn-calendar-float:hover {
-        background: #3a3a3a;
-        border-color: #5a5a5a;
-        transform: scale(1.05) translateY(-2px);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.6);
-      }
-
-      .btn-calendar-float:hover i {
-        transform: rotate(10deg) scale(1.1);
-        color: #f5f3f0;
-      }
-
-      .btn-calendar-float:active {
-        transform: scale(0.95);
-      }
-
-      /* Ajuste para móviles */
-      @media (max-width: 640px) {
-        .btn-calendar-float {
-          top: 16px;
-          right: 16px;
-          padding: 12px 18px 12px 16px;
-          font-size: 0.85rem;
-        }
-        
-        .btn-calendar-float span {
-          display: none;
-        }
-        
-        .btn-calendar-float i {
-          font-size: 1.3rem;
-          margin: 0;
-        }
-        
-        h1 {
-          font-size: 2.5rem;
-        }
-        
-        .subtitulo {
-          font-size: 1rem;
-        }
-        
-        .galeria-item .overlay h3 {
-          font-size: 1.1rem;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- ========================================== -->
-    <!-- 🔘 BOTÓN DEL CALENDARIO                    -->
-    <!-- ========================================== -->
-    <a href="/calendario" class="btn-calendar-float">
-      <i class="fas fa-calendar-alt"></i>
-      <span>Agendar sesión</span>
+<!doctype html>
+<html lang={es?'es':'en'}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <Seo/>
+</head>
+<body>
+<header>
+  <Image class="cover" src={cover} widths={[640,800,1080,1440,1920,2200]} format="webp" quality={80} sizes="100vw" loading="eager" fetchpriority="high" alt={es ? "Pareja bajo un arco de flores rojas al atardecer" : "Couple touching foreheads under a red floral arch at sunset"}/>
+  <SiteNav/>
+  <div class="intro">
+    <small>Salt Lake City · Provo · Ogden</small>
+    <h1>{es?'Historias de':'Stories of'}<br/><em>{es?'amor.':'love.'}</em></h1>
+    <p>{es?'Fotografía, video y producción musical en Utah.':'Photography, film & music production in Utah.'}</p>
+    <a class="cta" href={prefix + '/calendario'}>{es?'Reservar sesión':'Book a session'} ↗</a>
+    <a class="more" href="#work">{es?'Ver portafolio':'Explore work'} ↓</a>
+  </div>
+</header>
+<main>
+  <section id="work">
+    <h2>{es?'Portafolio':'Portfolio'}</h2>
+    <div class="grid">
+      <a href={prefix + '/galeria-fotos'}><Image class="portrait" src={portrait} {...cards} width={900} height={1350} alt={es ? "Retrato en silla de estudio" : "Seated studio portrait"}/><span>{es?'Fotografía':'Photography'} ↗</span></a>
+      <a href={prefix + '/galeria-videos'}><Image src={videoCover} {...cards} width={900} loading="lazy" alt={es ? "Pareja a la luz dorada del atardecer" : "Couple in golden sunset light"}/><span>Video ↗</span></a>
+      <a href={prefix + '/galeria-audio'}><Image src={audioCover} {...cards} width={900} loading="lazy" alt={es ? "Estación de producción musical" : "Music production workstation"}/><span>{es?'Producción musical':'Music production'} ↗</span></a>
+    </div>
+    <ServiceLinks/>
+  </section>
+  <section id="about">
+    <a class="gallery-link" href={prefix + '/events'}>
+      <Image src={lakeProposal} widths={[360,540,760,1000]} sizes="(max-width:760px) 88vw, 41vw" format="webp" width={1000} alt={es ? "Pareja en un muelle con el lago y las montañas al fondo" : "Couple on a dock with a lake and mountains behind them"}/>
+      <span>{es ? 'Encuentra tus fotos' : 'Find Your Photos'} ↗</span>
     </a>
-
-    <!-- ========================================== -->
-    <!-- 📸 CONTENIDO PRINCIPAL                    -->
-    <!-- ========================================== -->
-    <div class="container">
-      <h1>Reflections Audio and Visual</h1>
-      <p class="subtitulo">Photography · Video · Music Production</p>
-
-      <div class="galeria">
-        <div class="galeria-item">
-          <a href="/galeria-fotos" style="display: block; width: 100%; height: 100%; text-decoration: none;">
-            <img src="/foto1.jpg" alt="Galería de Fotografía" />
-            <div class="overlay">
-              <h3>Photography</h3>
-            </div>
-          </a>
-        </div>
-        
-        <div class="galeria-item">
-          <a href="/galeria-videos" style="display: block; width: 100%; height: 100%; text-decoration: none;">
-            <img src="/foto2.jpg" alt="Galería de Videos" />
-            <div class="overlay">
-              <h3>Professional Video</h3>
-            </div>
-          </a>
-        </div>
-        
-        <div class="galeria-item">
-          <a href="/galeria-audio" style="display: block; width: 100%; height: 100%; text-decoration: none;">
-            <img src="/foto3.jpg" alt="Galería de Audio" />
-            <div class="overlay">
-              <h3>For Musicians · Pro Audio & Video</h3>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      <!-- Mensaje de ayuda (se oculta cuando agregues fotos) -->
-      <div class="sin-fotos" id="mensaje-ayuda">
-        <span>🖼️</span>
-        <p>Agrega tus fotos en la carpeta <code>public/</code> y actualiza el código con los nombres de los archivos.</p>
-        <p style="margin-top: 10px; font-size: 0.9rem; color: #6a6560;">
-          Edita este archivo en <code>src/pages/index.astro</code>
-        </p>
+    <div>
+      <small>Reflections Audio Visual</small>
+      <h2>{es?'Tras la cámara':'Behind the lens'}</h2>
+      <p>{es?'Soy Dante Rubio. Fotografío bodas, propuestas y retratos en Utah. Me gustan los instantes entre poses, como esa primera mirada al anillo o la risa que viene después.':'I’m Dante Rubio. I photograph weddings, proposals and portraits in Utah. I love the moments between poses, like that first look at the ring or the laugh that follows.'}</p>
+      <div class="contact-actions">
+        <a class="cta" href={prefix + '/calendario#contact'}>{es?'Cuéntame tu idea':'Tell me about your plans'} ↗</a>
+        <a class="instagram" href="https://www.instagram.com/reflections_audiovisual?hvrq=dnBycGhraXZyejAx&amp;utm_source=qr"
+           target="_blank" rel="noopener noreferrer"
+           aria-label={es ? 'Instagram de Reflections (abre en otra pestaña)' : 'Reflections on Instagram (opens in a new tab)'}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6"/>
+            <circle cx="12" cy="12" r="4.6"/>
+            <circle cx="18" cy="6" r="1.25" fill="currentColor" stroke="none"/>
+          </svg>
+          Instagram
+        </a>
       </div>
     </div>
-
-    <script>
-      // Esto oculta el mensaje de ayuda si hay imágenes cargadas
-      document.addEventListener('DOMContentLoaded', () => {
-        const imagenes = document.querySelectorAll('.galeria img');
-        const mensajeAyuda = document.getElementById('mensaje-ayuda');
-        if (imagenes.length > 0) {
-          mensajeAyuda.style.display = 'none';
-        }
-      });
-    </script>
-
-    <!-- ============================================ -->
-    <!-- 💬 WIDGET DE CHAT - REFLECTIONS AUDIO VISUAL -->
-    <!-- ============================================ -->
-    <div id="chat-widget" style="position:fixed; bottom:20px; right:20px; z-index:9999; font-family:'Manrope', sans-serif;">
-      
-      <!-- Botón para abrir/cerrar -->
-      <button id="chat-toggle" style="
-        background: #1a1a1a; 
-        color: #ece8e4; 
-        border: 1px solid #2a2a2a;
-        border-radius: 50%;
-        width: 60px; 
-        height: 60px; 
-        font-size: 28px; 
-        cursor: pointer; 
-        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-        transition: transform 0.3s ease;
-      ">
-        💬
-      </button>
-      
-      <!-- Ventana de chat (oculta por defecto) -->
-      <div id="chat-window" style="
-        display: none; 
-        position: absolute; 
-        bottom: 70px; 
-        right: 0;
-        width: 380px; 
-        height: 520px; 
-        background: #141414; 
-        border-radius: 16px;
-        border: 1px solid #2a2a2a;
-        box-shadow: 0 8px 40px rgba(0,0,0,0.5); 
-        overflow: hidden;
-        flex-direction: column;
-        font-family: 'Manrope', sans-serif;
-      ">
-        <!-- Header -->
-        <div style="
-          background: #1a1a1a; 
-          color: #f5f3f0; 
-          padding: 16px 20px; 
-          font-weight: 400;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-family: 'Manrope', sans-serif;
-          border-bottom: 1px solid #2a2a2a;
-        ">
-          <span style="font-size: 20px;">📸</span>
-          <div>
-            <div style="font-size: 16px; font-weight: 500; letter-spacing: 0.5px;">Asistente de Reflections</div>
-            <div style="font-size: 12px; opacity: 0.6; font-weight: 200; font-style: italic; color: #d5d0ca;">Pregúntame lo que necesites</div>
-          </div>
-          <button id="chat-close" style="
-            margin-left: auto;
-            background: none;
-            border: none;
-            color: #d5d0ca;
-            font-size: 20px;
-            cursor: pointer;
-            transition: color 0.3s;
-          "
-          onmouseover="this.style.color='#f5f3f0'"
-          onmouseout="this.style.color='#d5d0ca'"
-          >✕</button>
-        </div>
-        
-        <!-- Área de mensajes -->
-        <div id="chat-messages" style="
-          flex: 1; 
-          padding: 16px; 
-          overflow-y: auto; 
-          background: #0a0a0a;
-          font-family: 'Manrope', sans-serif;
-          font-weight: 300;
-        ">
-          <div style="text-align: center; color: #8a8580; font-size: 14px; padding: 20px 0; font-style: italic;">
-            Hola, soy el asistente de Reflections Audio Visual<br>
-            ¿En qué puedo ayudarte?
-          </div>
-        </div>
-        
-        <!-- Input -->
-        <div style="
-          display: flex; 
-          border-top: 1px solid #2a2a2a; 
-          padding: 12px 16px; 
-          gap: 8px;
-          background: #0a0a0a;
-        ">
-          <input 
-            id="chat-input" 
-            type="text" 
-            placeholder="Escribe tu mensaje..." 
-            style="
-              flex: 1; 
-              padding: 10px 14px; 
-              border: 1px solid #2a2a2a; 
-              border-radius: 8px; 
-              outline: none;
-              font-size: 14px;
-              font-family: 'Manrope', sans-serif;
-              font-weight: 300;
-              background: #1a1a1a;
-              color: #ece8e4;
-              transition: border 0.3s;
-            "
-            onfocus="this.style.borderColor='#4a4a4a'"
-            onblur="this.style.borderColor='#2a2a2a'"
-          >
-          <button id="chat-send" style="
-            background: #2a2a2a; 
-            color: #f5f3f0; 
-            border: 1px solid #3a3a3a;
-            padding: 10px 20px; 
-            border-radius: 8px; 
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            font-family: 'Manrope', sans-serif;
-            transition: all 0.3s;
-          "
-          onmouseover="this.style.background='#3a3a3a'; this.style.borderColor='#5a5a5a'"
-          onmouseout="this.style.background='#2a2a2a'; this.style.borderColor='#3a3a3a'"
-          >
-            Enviar
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      // ============================================
-      // 🎯 LÓGICA DEL CHAT
-      // ============================================
-      const toggleBtn = document.getElementById('chat-toggle');
-      const closeBtn = document.getElementById('chat-close');
-      const chatWindow = document.getElementById('chat-window');
-      const messagesDiv = document.getElementById('chat-messages');
-      const input = document.getElementById('chat-input');
-      const sendBtn = document.getElementById('chat-send');
-
-      // Abrir/cerrar chat
-      toggleBtn.addEventListener('click', () => {
-        const isOpen = chatWindow.style.display === 'flex';
-        chatWindow.style.display = isOpen ? 'none' : 'flex';
-      });
-
-      closeBtn.addEventListener('click', () => {
-        chatWindow.style.display = 'none';
-      });
-
-      // Función para enviar mensaje
-      async function sendMessage(text) {
-        if (!text.trim()) return;
-        
-        // Agregar mensaje del usuario
-        const userMsg = document.createElement('div');
-        userMsg.style.cssText = 'text-align: right; margin: 8px 0;';
-        userMsg.innerHTML = `<span style="background: #2a2a2a; color: #f5f3f0; padding: 10px 14px; border-radius: 16px; display: inline-block; max-width: 80%; font-size: 14px; font-family: 'Manrope', sans-serif; font-weight: 300;">${text}</span>`;
-        messagesDiv.appendChild(userMsg);
-        
-        input.value = '';
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-        // Indicador de "escribiendo..."
-        const typing = document.createElement('div');
-        typing.style.cssText = 'margin: 8px 0; color: #8a8580; font-size: 14px; font-style: italic; font-family: "Manrope", sans-serif; font-weight: 200;';
-        typing.textContent = 'Escribiendo...';
-        messagesDiv.appendChild(typing);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-        try {
-          // ✅ URL CORRECTA para Netlify Functions
-          const response = await fetch('/.netlify/functions/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              messages: [{ role: 'user', content: text }] 
-            })
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Error en el servidor');
-          }
-          
-          messagesDiv.removeChild(typing);
-          
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let fullResponse = '';
-          
-          const assistantMsg = document.createElement('div');
-          assistantMsg.style.cssText = 'text-align: left; margin: 8px 0;';
-          assistantMsg.innerHTML = `<span style="background: #1a1a1a; color: #ece8e4; padding: 10px 14px; border-radius: 16px; display: inline-block; max-width: 80%; font-size: 14px; font-family: 'Manrope', sans-serif; font-weight: 300; border: 1px solid #2a2a2a;"></span>`;
-          messagesDiv.appendChild(assistantMsg);
-          
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            
-            const chunk = decoder.decode(value);
-            const lines = chunk.split('\n');
-            for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                const data = line.slice(6);
-                if (data === '[DONE]') continue;
-                try {
-                  const parsed = JSON.parse(data);
-                  const content = parsed.choices?.[0]?.delta?.content || '';
-                  if (content) {
-                    fullResponse += content;
-                    assistantMsg.querySelector('span').textContent = fullResponse;
-                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
-                  }
-                } catch (e) {
-                  // Ignorar errores de parsing
-                }
-              }
-            }
-          }
-        } catch (error) {
-          messagesDiv.removeChild(typing);
-          const errorMsg = document.createElement('div');
-          errorMsg.style.cssText = 'text-align: center; color: #8a6560; font-size: 13px; margin: 8px 0; font-family: "Manrope", sans-serif; font-weight: 300;';
-          errorMsg.textContent = 'Lo siento, hubo un error. Por favor, intenta de nuevo.';
-          messagesDiv.appendChild(errorMsg);
-        }
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-      }
-
-      // Eventos de envío
-      sendBtn.addEventListener('click', () => sendMessage(input.value));
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          sendMessage(input.value);
-        }
-      });
-    </script>
-
-  </body>
+  </section>
+  {testimonials.length > 0 && <section><h2>{es?'Testimonios':'Client stories'}</h2>{testimonials.map(t=><figure><blockquote>{es?t.es:t.en}</blockquote><figcaption>{t.name}</figcaption></figure>)}</section>}
+  <footer>© Reflections Audio Visual · <a href="mailto:reflectionsmedia56@gmail.com">reflectionsmedia56@gmail.com</a></footer>
+</main>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;background:#10100f;color:#faf5eb;font:16px Manrope,Arial,sans-serif}
+ header{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;padding:28px 6vw}
+ header :global(nav){width:100%}
+ .cover,header:after{position:absolute;inset:0;z-index:-2}
+ header:after{content:'';z-index:-1;background:linear-gradient(90deg,#090706cb,transparent 75%),linear-gradient(#08060490,transparent 34%,#09070422 60%,#10100f99)}
+ img{width:100%;height:100%;object-fit:cover}
+ .intro{margin:auto 0;padding:6vh 0 10vh}
+ small{font-size:11px;letter-spacing:.21em;text-transform:uppercase}
+ h1,h2{font:normal clamp(58px,8.5vw,150px)/.95 Georgia,serif;letter-spacing:-.055em;margin:28px 0}
+ em{color:#f4d6b7}
+ p{line-height:1.8;margin:0 0 32px}
+ a{color:inherit;text-decoration:none}
+ .cta,.more{display:inline-block;padding:16px 25px;font-size:14px;font-weight:600}
+ .cta{border-radius:40px;background:#fff6e9;color:#171413}
+ .cta:hover{background:#f4d6b7}
+ .contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+ .instagram:is(:hover,:focus-visible){background:#fff6e9;color:#171413}
+ .instagram{
+   display:inline-flex;align-items:center;gap:9px;padding:13px 20px;
+   border:1px solid #fff6e980;border-radius:40px;background:transparent;
+   color:#fff6e9;font:600 14px Manrope,Arial,sans-serif;
+ }
+ .more:hover,footer a:hover{text-decoration:underline}
+ main{padding:0 6vw;max-width:1700px;margin:auto}
+ section{padding:6vw 0}
+ h2{font-size:clamp(42px,5vw,88px)}
+ .grid,#about{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+ .grid a{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:6px}
+ .grid img{position:absolute;transition:transform .6s}
+ .grid img.portrait{object-position:center top}
+ .grid a:hover img{transform:scale(1.05)}
+ span{position:absolute;inset:auto 0 0;padding:28% 6% 7%;background:linear-gradient(transparent,#000d);font:clamp(20px,2.2vw,40px) Georgia}
+ #about{grid-template-columns:1fr 1fr;align-items:center;gap:7vw;border-top:1px solid #ffffff30}
+ .gallery-link{display:block;position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:6px}
+ .gallery-link img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+ .gallery-link:focus-visible{outline:3px solid #f4d6b7;outline-offset:5px}
+ @media(prefers-reduced-motion:no-preference){
+   .gallery-link img{transition:transform .5s}
+   .gallery-link:is(:hover,:focus-visible) img{transform:scale(1.05)}
+ }
+ footer{padding:45px 0 100px;font-size:14px}
+ @media(max-width:760px){
+ header{padding:18px 5vw}
+ .cover{object-position:77% center}
+ header:after{background:linear-gradient(#000a,transparent 26%,#0002 38%,#090706ed 91%)}
+ .intro{margin-top:auto;margin-bottom:0;padding:24vh 0 7vh}
+ small{font-size:10px;letter-spacing:.14em}
+ h1{font-size:16vw;margin:18px 0}
+ p{font-size:15px;margin-bottom:20px}
+ .cta,.more{font-size:13px;padding:14px}
+ .grid,#about{grid-template-columns:1fr}
+ section{padding:45px 0}
+ .grid a{aspect-ratio:5/4}
+ .grid img{object-position:center 30%}
+ }
+ @media(prefers-reduced-motion:no-preference){.intro{animation:appear .9s ease-out}}
+ @keyframes appear{from{opacity:0;transform:translateY(12px)}}
+</style>
+<SmsLink/>
+</body>
 </html>

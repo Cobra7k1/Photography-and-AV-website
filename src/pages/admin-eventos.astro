@@ -1,0 +1,139 @@
+---
+import BrandAssets from '../components/BrandAssets.astro';
+import {authorized} from '../lib/calendarAuth';
+import {events,photoURL,open} from '../lib/shop/events';
+import {list} from '../lib/shop/store';
+import {configured} from '../lib/shop/orders';
+import '../styles/shop.css';
+if(!await authorized(Astro.cookies)) return Astro.redirect('/es/calendario#admin-eventos',302);
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('Referrer-Policy','no-referrer');
+const all=await events();
+const orders=(await list('paid/')).sort((a,b)=>b.paid-a.paid);
+const event=all.find(e=>e.id===Astro.url.searchParams.get('id'));
+const amount=(orders.reduce((total,item)=>total+item.amount,0)/100).toFixed(2);
+const link=event?new URL('/events?event='+event.id,Astro.site||Astro.url).href:'';
+const ready=configured();
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <BrandAssets/><title>Eventos · Reflections</title>
+</head>
+<body class="shop">
+<main>
+  <div class="row">
+    <a class="btn" href="/admin-calendario">← Calendario</a>
+    <a class="btn" href="/es/events">Tienda</a>
+    <a class="btn" href="/admin-eventos">+ Nuevo evento</a>
+    <button id="logout">Cerrar sesión</button>
+  </div>
+  <h1>Eventos</h1>
+  <p>{all.length} galerías · {orders.length} pedidos pagados · Ventas brutas ${amount} USD</p>
+  {!ready && <p class="notice">Cobros desactivados. Configura Stripe y Resend antes de anunciar ventas. Puedes preparar borradores y probar galerías privadas gratuitas.</p>}
+  {import.meta.env.DEV && <p>Modo local. Los archivos de prueba se guardan temporalmente en este equipo y no se publican en Netlify.</p>}
+  <div class="layout">
+    <aside>
+      <h3>Mis galerías</h3>
+      {all.length===0 && <p>Crea tu primer evento para subir fotos.</p>}
+      {all.map(e=><a href={'/admin-eventos?id='+e.id} aria-current={event?.id===e.id?'page':undefined}>
+        <strong>{e.name}</strong><br/>{e.date} · {e.photos.length} fotos<br/>
+        {open(e)?(e.private?'Privada':'Pública'):e.published?'Vencida':'Borrador'}
+      </a>)}
+    </aside>
+    <section>
+      <form id="settings" data-id={event?.id||''}>
+        <fieldset>
+          <h3>{event?'Editar evento':'Nuevo borrador'}</h3>
+          <div class="fields">
+            <label>Nombre<input name="name" required maxlength="100" value={event?.name} placeholder="Graduación 2027"/></label>
+            <label>Lugar<input name="place" maxlength="100" value={event?.place} placeholder="Salt Lake City"/></label>
+            <label>Fecha del evento<input type="date" required name="date" value={event?.date}/></label>
+            <label>Último día de acceso (opcional)<input type="date" name="expires" value={event?.expires}/></label>
+            <label>Precio por foto en USD<input name="price" type="number" step=".01" min="0" max="1000" required value={event?(event.price/100).toFixed(2):'10.00'}/></label>
+            <label>Acceso<select name="privacy">
+              <option value="private" selected={!event||event.private}>Privado con código</option>
+              <option value="public" selected={event&&!event.private}>Público en la tienda</option>
+            </select></label>
+          </div>
+          <p>Para entregar fotos sin cobrar, usa precio 0 y acceso privado. El mínimo para vender es $0.50. En eventos privados, cualquiera con el código puede ver todas las vistas previas.</p>
+          <label><input name="bundles" type="checkbox" checked={event?.bundles}/> Aplicar descuentos por paquetes</label>
+          <p id="rates"></p>
+          {event && <>
+            <label><input name="published" type="checkbox" checked={event.published} disabled={!event.photos.length}/> Publicar galería al guardar</label>
+            <label><input name="rotate" type="checkbox"/> Cambiar el código y cerrar accesos anteriores</label>
+          </>}
+          <button class="primary">{event?'Guardar cambios':'Crear borrador'}</button>
+          <p role="alert" id="save-status"></p>
+        </fieldset>
+      </form>
+      {event && <>
+        <section class="share">
+          <div>
+            <small>{open(event)?'Acceso activo':'Sin acceso para clientes'}</small>
+            <p>Código · <strong>{event.code.match(/.{4}/g)?.join('-')}</strong></p>
+            <p class="link-text">{link}</p>
+            <div class="row">
+              <button id="copy" data-url={link}>Copiar enlace</button>
+              <a class="btn" href={'/api/shop/qr?event='+event.id} download={'QR-'+event.date+'.png'}>Descargar QR</a>
+            </div>
+            <p>El QR abre el evento. Entrega el código por separado si es privado.</p>
+          </div>
+          <img width="150" height="150" alt="Código QR del evento" src={'/api/shop/qr?event='+event.id}/>
+        </section>
+        <section>
+          <h2>Fotografías</h2>
+          <p>Usa archivos finales sin datos privados de ubicación. Los compradores recibirán el archivo exacto que subas.</p>
+          {event.published && <p class="notice">Las nuevas fotos aparecerán al terminar cada carga. Desmarca la publicación y guarda si quieres revisarlas primero.</p>}
+          <label id="drop">Selecciona o arrastra fotos · JPEG, PNG o WebP · hasta 30 MiB cada una
+            <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" multiple/>
+          </label>
+          <progress hidden id="progress"></progress>
+          <p id="upload-status" role="status"></p>
+          <ul id="failures"></ul>
+          <div class="tiles" id="admin-photos">
+            {event.photos.map(p=><article data-id={p.id}>
+              <img src={photoURL(event.id,p.id)+'&thumb=1'} loading="lazy" alt={'Foto '+p.number}/>
+              <div class="row">
+                <b>#{p.number}</b>
+                <button class="cover" disabled={event.cover===p.id}>{event.cover===p.id?'Portada ✓':'Usar de portada'}</button>
+                <button class="hide">Retirar</button>
+              </div>
+            </article>)}
+          </div>
+        </section>
+      </>}
+    </section>
+  </div>
+  <details>
+    <summary>Pedidos y ventas ({orders.length})</summary>
+    {orders.map(o=><p>{new Date(o.paid).toISOString().slice(0,10)} · {o.name} · {o.photos.length} fotos · ${(o.amount/100).toFixed(2)} USD · {o.session.slice(-10)} · {o.photos.map(p=>'#'+p.number).join(', ')}</p>)}
+  </details>
+</main>
+<script>
+  import '../scripts/manage-events.js';
+</script>
+</body>
+</html>
+<style>
+  .layout{display:grid;grid-template-columns:minmax(190px,24%) minmax(0,1fr);gap:4vw;margin:36px 0}
+  aside a{display:block;padding:18px 12px;border-bottom:1px solid #fff3;overflow-wrap:anywhere}
+  aside a[aria-current],aside a:hover{background:#ffffff12}
+  fieldset,details,.share{border:1px solid #fff3;border-radius:16px;padding:clamp(14px,2vw,32px);min-width:0}
+  .fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));margin:24px 0}
+  label{display:block;margin-bottom:12px}
+  .fields input,.fields select{display:block;width:100%;margin-top:6px}
+  .shop input[type=checkbox]{min-height:auto;accent-color:#efcda6;width:17px;height:17px;vertical-align:middle}
+  #drop{padding:24px;border:1px dashed #fff6e980;border-radius:16px;cursor:pointer}
+  #drop input{display:block;margin:16px 0}
+  .share{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:24px}
+  .share div{min-width:0}
+  .link-text{overflow-wrap:anywhere}
+  .tiles article img{width:100%;height:220px;object-fit:contain;background:#181818}
+  .shop article button{font-size:12px;padding:8px 12px}
+  summary{cursor:pointer}
+  progress{width:100%;accent-color:#efcda6}
+  @media(max-width:760px){.layout{grid-template-columns:100%}aside{max-height:240px;overflow:auto}}
+</style>

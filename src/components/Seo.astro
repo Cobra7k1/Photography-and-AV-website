@@ -1,0 +1,55 @@
+---
+import BrandAssets from './BrandAssets.astro';
+import { pages, locale, origin, pendingPortfolio } from '../lib/seo';
+import cover from '../images/fotos/sunset-engagement-red-floral-arch.jpg';
+const { es, path } = locale(Astro.url);
+const base = origin(Astro.site, Astro.url);
+const [heading, description] = pages[path][es ? 'es' : 'en'];
+const title = heading + ' | Reflections Audio Visual';
+const url = base + (es ? '/es' : '') + path;
+const image = new URL((Astro.props.photo ?? cover).src, base).href;
+const alt = Astro.props.alt ?? (es?'Pareja bajo un arco de flores al atardecer':'Couple under a floral arch at sunset');
+const pending = pendingPortfolio(path) || (path === '/events' && Astro.url.searchParams.has('event'));
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  telephone: '+19726841773',
+  logo: base + '/favicon.svg',
+  '@id': base + '/#business',
+  name: 'Reflections Audio Visual',
+  url: base + '/',
+  image, description: pages['/'][es ? 'es' : 'en'][1],
+  email: 'reflectionsmedia56@gmail.com',
+  areaServed: ['Salt Lake City','Provo','Ogden'].map(city => ({
+    '@type':'City', name: city + ', Utah'
+  })),
+  makesOffer: (es
+    ? ['Fotografía de bodas','Sesiones de compromiso','Retratos de embarazo','Retratos de estudio','Video','Producción musical']
+    : ['Wedding photography','Engagement photography','Maternity photography','Studio portraits','Videography','Music production']
+  ).map(name => ({ '@type':'Offer', itemOffered:{ '@type':'Service', name } }))
+};
+const structured = path.startsWith('/services/') ? {
+  '@context': 'https://schema.org', '@type': 'Service',
+  name: heading, description, image, url, serviceType: heading,
+  provider: {'@type':'Organization', '@id': business['@id'], name:business.name, url:business.url},
+  areaServed: business.areaServed
+} : path === '/' ? business : null;
+---
+<BrandAssets/>
+<title>{title}</title>
+<meta name="description" content={description}/>
+{pending && <meta name="robots" content="noindex,follow"/>}
+<link rel="canonical" href={url}/>
+<link rel="alternate" hreflang="en" href={base+path}/>
+<link rel="alternate" hreflang="es" href={base+'/es'+path}/>
+<link rel="alternate" hreflang="x-default" href={base+path}/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Reflections Audio Visual"/>
+<meta property="og:locale" content={es?'es_US':'en_US'}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:url" content={url}/>
+<meta property="og:image" content={image}/>
+<meta property="og:image:alt" content={alt}/>
+<meta name="twitter:card" content="summary_large_image"/>
+{structured && <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g,'\\u003c')} />}

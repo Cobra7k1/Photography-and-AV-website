@@ -1,138 +1,142 @@
 ---
+import Icon from '../components/Icon.astro';
+import SmsLink from '../components/SmsLink.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import SiteNav from '../components/SiteNav.astro';
+import { locale } from '../lib/seo';
+import Seo from '../components/Seo.astro';
+const { es, prefix } = locale(Astro.url);
 // src/pages/galeria-fotos.astro
 import { Image } from 'astro:assets';
 
 // ============================================
-// 📸 TODAS LAS FOTOS (con tus nombres actuales)
+// Fotografías del portafolio
 // ============================================
 
-import foto1 from '../images/fotos/bella-pareja.jpg';
-import foto2 from '../images/fotos/estudio-fotografia-salt-lake.jpg';
-import foto3 from '../images/fotos/estudio-fotos-salt-lake.jpg';
-import foto4 from '../images/fotos/estudio-salt-lake-foto.jpg';
-import foto5 from '../images/fotos/fotografia-bodas.jpg';
-import foto6 from '../images/fotos/fotografia-cinematografica.jpg';
-import foto7 from '../images/fotos/fotografia-embarazo-artistica.jpg';
-import foto8 from '../images/fotos/fotografia-estudio-profesional-salt-lake.jpg';
-import foto9 from '../images/fotos/fotografia-estudio.jpg';
-import foto10 from '../images/fotos/fotografia-eventos.jpg';
-import foto11 from '../images/fotos/fotografia-familiar.jpg';
-import foto12 from '../images/fotos/fotografia-parejas-estudio.jpg';
-import foto13 from '../images/fotos/fotografia-parejas.jpg';
-import foto14 from '../images/fotos/fotografia-profesional-salt-lake-utah.jpg';
-import foto15 from '../images/fotos/fotografia-propuestas-matrimoniales.jpg';
-import foto16 from '../images/fotos/fotografia-romantica-parejas.jpg';
-import foto17 from '../images/fotos/fotografia-romantica-salt-lake-city.jpg';
-import foto18 from '../images/fotos/fotografia-salt-flats-great-salt-lake.jpg';
-import foto19 from '../images/fotos/fotografia-salt-lake.jpg';
-import foto20 from '../images/fotos/fotografia-video-eventos.jpg';
-import foto21 from '../images/fotos/fotografia-video-salt-flats-utah.jpg';
-import foto22 from '../images/fotos/fotografo-eventos.jpg';
-import foto23 from '../images/fotos/fotografo-profesional-salt-lake.jpg';
-import foto24 from '../images/fotos/fotografo-propuestas-matrimonio.jpg';
-import foto25 from '../images/fotos/fotografos-profesionales-salt-lake.jpg';
-import foto26 from '../images/fotos/pareja-propuesta-salt-lake.jpg';
-import foto27 from '../images/fotos/pareja-salt-lake-city.jpg';
-import foto28 from '../images/fotos/propuesta-arco-corazon.jpg';
-import foto29 from '../images/fotos/propuesta-epica-salt-lake.jpg';
-import foto30 from '../images/fotos/propuesta-epica.jpg';
-import foto31 from '../images/fotos/propuesta-gran-lago-salado.jpg';
-import foto32 from '../images/fotos/propuesta-matrimonio-salt-flats.jpg';
-import foto33 from '../images/fotos/propuesta-pareja-romantica.jpg';
-import foto34 from '../images/fotos/propuesta-romantica-salt-lake.jpg';
-import foto35 from '../images/fotos/propuesta-salt-lake-city.jpg';
-import foto36 from '../images/fotos/propuesta-salt-lake-utah.jpg';
-import foto37 from '../images/fotos/propuesta-salt-lake.jpg';
-import foto38 from '../images/fotos/retrato-estudio.jpg';
-import foto39 from '../images/fotos/retrato-salt-lake.jpg';
-import foto40 from '../images/fotos/salt-lake-embarazo-sesion.jpg';
-import foto41 from '../images/fotos/sesion-embarazo-maternidad.jpg';
-import foto42 from '../images/fotos/sesion-embarazo-profesional-salt-lake.jpg';
-import foto43 from '../images/fotos/sesion-estudio.jpg';
-import foto44 from '../images/fotos/sesion-familiar-salt-lake.jpg';
-import foto45 from '../images/fotos/sesion-familiar.jpg';
-import foto46 from '../images/fotos/sesion-fotografica-salt-lake-city.jpg';
-import foto47 from '../images/fotos/sesion-fotos-pareja-romantica.jpg';
-import foto48 from '../images/fotos/sesion-fotos-profesional-salt-lake.jpg';
-import foto49 from '../images/fotos/sesion-fotos-salt-flats-utah.jpg';
-import foto50 from '../images/fotos/sesion-pareja-salt-lake.jpg';
-import foto51 from '../images/fotos/sesion-pareja.jpg';
-import foto52 from '../images/fotos/sesion-parejas.jpg';
-import foto53 from '../images/fotos/sesion-propuesta-compromiso.jpg';
-import foto54 from '../images/fotos/sesion-romantica-atardecer-salt-lake.jpg';
-import foto55 from '../images/fotos/sesion-romantica-pareja-salt-lake.jpg';
+import foto1 from '../images/fotos/engagement-ring-close-up.jpg';
+import foto2 from '../images/fotos/black-dress-dark-backdrop.jpg';
+import foto3 from '../images/fotos/seated-studio-portrait.jpg';
+import foto4 from '../images/fotos/black-lace-portrait.jpg';
+import foto5 from '../images/fotos/blonde-profile-dark-background.jpg';
+import foto6 from '../images/fotos/maternity-portrait-sofa.jpg';
+import foto7 from '../images/fotos/expectant-couple-in-black.jpg';
+import foto8 from '../images/fotos/studio-profile-portrait.jpg';
+import foto9 from '../images/fotos/black-dress-white-studio.jpg';
+import foto10 from '../images/fotos/couple-red-floral-arch.jpg';
+import foto11 from '../images/fotos/backlit-maternity-couple.jpg';
+import foto14 from '../images/fotos/engagement-ring-neon-sign.jpg';
+import foto15 from '../images/fotos/couple-rose-heart.jpg';
+import foto16 from '../images/fotos/sunset-couple-embrace.jpg';
+import foto17 from '../images/fotos/couple-red-dress-roses.jpg';
+import foto18 from '../images/fotos/engagement-floral-heart.jpg';
+import foto19 from '../images/fotos/marriage-proposal-red-roses.jpg';
+import foto20 from '../images/fotos/couple-evening-floral-arch.jpg';
+import foto21 from '../images/fotos/couple-foreheads-touching.jpg';
+import foto22 from '../images/fotos/couple-red-bouquet.jpg';
+import foto23 from '../images/fotos/seated-portrait-crossed-legs.jpg';
+import foto24 from '../images/fotos/couple-smiling-red-flowers.jpg';
+import foto25 from '../images/fotos/maternity-couple-white-backdrop.png';
+import foto26 from '../images/fotos/couple-marriage-proposal-sign.jpg';
+import foto27 from '../images/fotos/engaged-couple-rose-bouquet.jpg';
+import foto28 from '../images/fotos/couple-garden-floral-heart.jpg';
+import foto29 from '../images/fotos/proposal-rose-petal-path.jpg';
+import foto30 from '../images/fotos/garden-proposal-floral-arch.jpg';
+import foto31 from '../images/fotos/couple-blue-dress-close-up.jpg';
+import foto32 from '../images/fotos/couple-holding-hands-at-sunset.jpg';
+import foto33 from '../images/fotos/couple-rustic-building-roses.jpg';
+import foto34 from '../images/fotos/engagement-ring-floral-backdrop.jpg';
+import foto35 from '../images/fotos/red-carpet-proposal.jpg';
+import foto36 from '../images/fotos/lakeside-proposal-red-carpet.jpg';
+import foto37 from '../images/fotos/engagement-kiss-close-up.jpg';
+import foto38 from '../images/fotos/black-dress-chair-portrait.jpg';
+import foto39 from '../images/fotos/blonde-profile-white-backdrop.jpg';
+import foto41 from '../images/fotos/maternity-couple-window-light.jpg';
+import foto43 from '../images/fotos/studio-portrait-black-armchair.jpg';
+import foto44 from '../images/fotos/maternity-couple-window-silhouette.jpg';
+import foto45 from '../images/fotos/maternity-couple-studio-floor.jpg';
+import foto46 from '../images/fotos/engaged-couple-sunlit-roses.jpg';
+import foto47 from '../images/fotos/lakeside-dock-floral-heart.jpg';
+import foto48 from '../images/fotos/engagement-ring-couple-portrait.jpg';
+import foto49 from '../images/fotos/couple-hands-ring-sunlight.jpg';
+import foto50 from '../images/fotos/expectant-parents-facing-each-other.jpg';
+import foto51 from '../images/fotos/sunset-engagement-red-floral-arch.jpg';
+import foto52 from '../images/fotos/engaged-couple-heart-of-roses.jpg';
+import foto53 from '../images/fotos/mountain-lake-proposal.jpg';
+import foto54 from '../images/fotos/couple-lake-dock-dusk.jpg';
+import foto55 from '../images/fotos/golden-hour-couple-portrait.jpg';
 
+// These files store upright pixels with a conflicting EXIF rotation.
+const uprightPortraits = new Set([foto3, foto4, foto5, foto8, foto9, foto23, foto38, foto39, foto43]);
 const fotos = [
-  { src: foto1, alt: 'Pareja romántica en sesión de fotos profesional en Salt Lake City, Utah.' },
-  { src: foto2, alt: 'Estudio de fotografía profesional en Salt Lake City, Utah. Espacio para sesiones creativas.' },
-  { src: foto3, alt: 'Estudio fotográfico en Salt Lake City, Utah. Equipo profesional para sesiones de alta calidad.' },
-  { src: foto4, alt: 'Estudio de fotografía en Salt Lake City, Utah. Instalaciones modernas para retratos y sesiones.' },
-  { src: foto5, alt: 'Fotografía profesional de bodas en Salt Lake City, Utah. Capturando el amor en el día más especial.' },
-  { src: foto6, alt: 'Fotografía cinematográfica de bodas en Salt Lake City, Utah. Estilo de cine para momentos únicos.' },
-  { src: foto7, alt: 'Sesión artística de embarazo en Salt Lake City, Utah. Fotografía profesional celebrando la vida.' },
-  { src: foto8, alt: 'Estudio profesional de fotografía en Salt Lake City, Utah. Equipo y espacio para sesiones de alta calidad.' },
-  { src: foto9, alt: 'Fotografía de estudio profesional en Salt Lake City, Utah. Sesiones con luz natural y elegancia.' },
-  { src: foto10, alt: 'Fotografía profesional de eventos en Salt Lake City, Utah. Cobertura de eventos corporativos y sociales.' },
-  { src: foto11, alt: 'Fotografía familiar profesional en Salt Lake City, Utah. Sesiones para toda la familia.' },
-  { src: foto12, alt: 'Fotografía para parejas en estudio en Salt Lake City, Utah. Sesión profesional con estilo.' },
-  { src: foto13, alt: 'Fotografía profesional para parejas en Salt Lake City, Utah. Capturando el amor y la conexión.' },
-  { src: foto14, alt: 'Fotografía profesional en Salt Lake City, Utah. Servicios de alta calidad para bodas y eventos.' },
-  { src: foto15, alt: 'Fotografía profesional para propuestas de matrimonio en Salt Lake City, Utah.' },
-  { src: foto16, alt: 'Fotografía romántica para parejas en Salt Lake City, Utah. Capturando el amor y la conexión.' },
-  { src: foto17, alt: 'Fotografía romántica en Salt Lake City, Utah. Sesiones profesionales para parejas y bodas.' },
-  { src: foto18, alt: 'Fotografía en los Salt Flats y Gran Lago Salado de Utah. Paisajes únicos para sesiones profesionales.' },
-  { src: foto19, alt: 'Fotografía profesional en Salt Lake City, Utah. Servicios de alta calidad para bodas y eventos.' },
-  { src: foto20, alt: 'Fotografía y video profesional para eventos en Salt Lake City, Utah. Cobertura completa.' },
-  { src: foto21, alt: 'Fotografía y video en los Salt Flats de Utah. Cobertura profesional con paisajes espectaculares.' },
-  { src: foto22, alt: 'Fotógrafo profesional de eventos en Salt Lake City, Utah. Experiencia y profesionalismo.' },
-  { src: foto23, alt: 'Fotógrafo profesional en Salt Lake City, Utah. Experiencia y calidad en cada sesión.' },
-  { src: foto24, alt: 'Fotógrafo especialista en propuestas de matrimonio en Salt Lake City, Utah.' },
-  { src: foto25, alt: 'Fotógrafos profesionales en Salt Lake City, Utah. Equipo especializado para bodas y eventos.' },
-  { src: foto26, alt: 'Pareja durante una propuesta de matrimonio en Salt Lake City, Utah. Fotografía de pareja con amor y felicidad.' },
-  { src: foto27, alt: 'Pareja de novios en sesión de fotos al atardecer en Salt Lake City, Utah. Fotografía romántica con montañas.' },
-  { src: foto28, alt: 'Propuesta de matrimonio con arco de flores en forma de corazón en Salt Lake City, Utah. Fotografía romántica.' },
-  { src: foto29, alt: 'Propuesta de matrimonio épica en Salt Lake City, Utah. Pareja celebrando su compromiso con amor.' },
-  { src: foto30, alt: 'Propuesta de matrimonio épica en Salt Lake City, Utah. Hombre arrodillado pidiendo matrimonio.' },
-  { src: foto31, alt: 'Propuesta de matrimonio en el Gran Lago Salado, Utah. Pareja celebrando su compromiso con atardecer.' },
-  { src: foto32, alt: 'Propuesta de matrimonio en los Salt Flats de Utah. Paisaje blanco y atardecer para una propuesta inolvidable.' },
-  { src: foto33, alt: 'Propuesta romántica en Salt Lake City, Utah. Pareja celebrando su compromiso en un entorno natural.' },
-  { src: foto34, alt: 'Propuesta romántica en Salt Lake City, Utah. Pareja celebrando su compromiso con atardecer.' },
-  { src: foto35, alt: 'Propuesta de matrimonio en Salt Lake City, Utah. Pareja celebrando su compromiso con montañas.' },
-  { src: foto36, alt: 'Propuesta de matrimonio en Salt Lake City, Utah. Pareja celebrando su compromiso con paisajes.' },
-  { src: foto37, alt: 'Propuesta de matrimonio en Salt Lake City, Utah. Pareja celebrando su compromiso.' },
-  { src: foto38, alt: 'Retrato profesional en estudio en Salt Lake City, Utah. Fotografía de estudio con estilo y elegancia.' },
-  { src: foto39, alt: 'Retrato profesional en Salt Lake City, Utah. Fotografía artística de retratos con luz natural.' },
-  { src: foto40, alt: 'Sesión de embarazo en Salt Lake City, Utah. Fotografía profesional y artística celebrando la vida.' },
-  { src: foto41, alt: 'Sesión de embarazo y maternidad en Salt Lake City, Utah. Fotografía profesional celebrando la vida.' },
-  { src: foto42, alt: 'Sesión de embarazo profesional en Salt Lake City, Utah. Capturando la belleza de la maternidad.' },
-  { src: foto43, alt: 'Sesión de fotos en estudio profesional en Salt Lake City, Utah. Fotografía con estilo y creatividad.' },
-  { src: foto44, alt: 'Sesión familiar en Salt Lake City, Utah. Fotografía natural y profesional en un entorno familiar.' },
-  { src: foto45, alt: 'Sesión de fotos familiar en estudio en Salt Lake City, Utah. Fotografía profesional con luz natural.' },
-  { src: foto46, alt: 'Sesión fotográfica en Salt Lake City, Utah. Fotografía profesional en exteriores con paisajes únicos.' },
-  { src: foto47, alt: 'Sesión de fotos romántica para parejas en Salt Lake City, Utah. Capturando el amor y la felicidad.' },
-  { src: foto48, alt: 'Sesión de fotos profesional en Salt Lake City, Utah. Fotografía con luz natural y paisajes urbanos.' },
-  { src: foto49, alt: 'Sesión de fotos en los Salt Flats de Utah. Paisaje blanco y atardecer para sesiones de pareja.' },
-  { src: foto50, alt: 'Sesión de fotos para parejas en Salt Lake City, Utah. Fotografía romántica con luz natural.' },
-  { src: foto51, alt: 'Sesión de fotos romántica para parejas en Salt Lake City, Utah. Capturando el amor y la conexión.' },
-  { src: foto52, alt: 'Fotografía de parejas románticas en Salt Lake City, Utah. Sesiones profesionales con estilo único.' },
-  { src: foto53, alt: 'Sesión de propuesta de matrimonio en Salt Lake City, Utah. Capturando el momento del compromiso.' },
-  { src: foto54, alt: 'Sesión romántica al atardecer en Salt Lake City, Utah. Pareja abrazándose con montañas de fondo.' },
-  { src: foto55, alt: 'Sesión romántica de pareja en Salt Lake City, Utah. Fotografía al atardecer con montañas y naturaleza.' },
+  { src: foto1, en: 'Couple showing an engagement ring', alt: 'Pareja mostrando el anillo de compromiso' },
+  { src: foto2, en: 'Woman in black against a dark backdrop', alt: 'Retrato con vestido negro sobre fondo oscuro' },
+  { src: foto3, en: 'Seated portrait in a bright studio', alt: 'Mujer sentada en una silla blanca' },
+  { src: foto4, en: 'Close portrait in black lace', alt: 'Retrato con encaje negro' },
+  { src: foto5, en: 'Blonde woman in profile against a dark backdrop', alt: 'Mujer rubia de perfil sobre fondo oscuro' },
+  { src: foto6, en: 'Maternity portrait on a gray studio sofa', alt: 'Retrato de embarazo en un sofá gris' },
+  { src: foto7, en: 'Expectant couple embracing in black', alt: 'Pareja de negro abrazada durante el embarazo' },
+  { src: foto8, en: 'Profile portrait against black', alt: 'Retrato de perfil en el estudio' },
+  { src: foto9, en: 'Woman in a black lace dress', alt: 'Mujer de negro sobre fondo blanco' },
+  { src: foto10, en: 'Couple beneath a red floral arch', alt: 'Pareja bajo un arco de flores rojas' },
+  { src: foto11, en: 'Backlit maternity portrait by a window', alt: 'Pareja a contraluz durante una sesión de embarazo' },
+  { src: foto14, en: 'Engagement ring in front of a glowing proposal sign', alt: 'Anillo de compromiso frente a un letrero luminoso' },
+  { src: foto15, en: 'Couple framed by a heart of roses', alt: 'Pareja de espaldas frente a un corazón de rosas' },
+  { src: foto16, en: 'Sunset embrace', alt: 'Pareja abrazada al atardecer' },
+  { src: foto17, en: 'Couple posing by red roses', alt: 'Pareja junto a rosas rojas' },
+  { src: foto18, en: 'Engagement beneath a floral heart', alt: 'Pareja frente a un corazón de flores' },
+  { src: foto19, en: 'Marriage proposal under a heart of red flowers', alt: 'Propuesta de matrimonio bajo un corazón de rosas' },
+  { src: foto20, en: 'Couple at dusk beside a floral arch', alt: 'Pareja abrazada al anochecer junto a un arco floral' },
+  { src: foto21, en: 'Couple touching foreheads beneath red flowers', alt: 'Pareja juntando las frentes bajo flores rojas' },
+  { src: foto22, en: 'Smiling couple holding a red bouquet', alt: 'Pareja sonriente con un ramo rojo' },
+  { src: foto23, en: 'Seated studio portrait', alt: 'Retrato en silla blanca con las piernas cruzadas' },
+  { src: foto24, en: 'Couple smiling beneath red flowers', alt: 'Pareja sonriente bajo flores rojas' },
+  { src: foto25, en: 'Expectant couple embracing against a white backdrop', alt: 'Pareja abrazada sobre fondo blanco durante el embarazo' },
+  { src: foto26, en: 'Couple beside a floral heart', alt: 'Pareja frente a un letrero de propuesta matrimonial' },
+  { src: foto27, en: 'Engaged couple holding a rose bouquet', alt: 'Pareja con un ramo de rosas ante un corazón floral' },
+  { src: foto28, en: 'Couple framed by red blooms', alt: 'Pareja frente a un corazón de flores en el jardín' },
+  { src: foto29, en: 'Rose petals leading to a glowing heart', alt: 'Camino de pétalos hacia un corazón iluminado' },
+  { src: foto30, en: 'Garden proposal under a floral arch', alt: 'Propuesta de matrimonio en el jardín bajo un arco de flores' },
+  { src: foto31, en: 'Close portrait of a couple embracing', alt: 'Primer plano de una pareja con vestido azul' },
+  { src: foto32, en: 'Couple holding hands beneath roses at sunset', alt: 'Pareja de la mano al atardecer' },
+  { src: foto33, en: 'Couple by a floral heart beside a wooden building', alt: 'Pareja frente a una casa de madera y un arco de rosas' },
+  { src: foto34, en: 'Engagement ring framed by roses', alt: 'Primer plano de un anillo frente a flores rojas' },
+  { src: foto35, en: 'Red carpet marriage proposal', alt: 'Propuesta de matrimonio sobre una alfombra roja' },
+  { src: foto36, en: 'Lakeside proposal on a red carpet', alt: 'Propuesta junto al lago sobre una alfombra roja' },
+  { src: foto37, en: 'Close engagement portrait', alt: 'Beso de pareja tras el compromiso' },
+  { src: foto38, en: 'Woman seated in a white studio', alt: 'Mujer con vestido negro sentada en una silla de estudio' },
+  { src: foto39, en: 'Side profile against white', alt: 'Perfil de mujer rubia sobre fondo blanco' },
+  { src: foto41, en: 'Couple holding hands over a baby bump', alt: 'Pareja junto a la ventana en una sesión de embarazo' },
+  { src: foto43, en: 'Seated portrait in a black armchair', alt: 'Mujer sentada en un sillón negro' },
+  { src: foto44, en: 'Expectant couple silhouetted by a studio window', alt: 'Siluetas de una pareja junto a una ventana durante el embarazo' },
+  { src: foto45, en: 'Expectant couple seated on the studio floor', alt: 'Pareja sentada en el suelo del estudio durante el embarazo' },
+  { src: foto46, en: 'Couple beneath a sunlit floral heart', alt: 'Pareja comprometida entre rosas iluminadas por el sol' },
+  { src: foto47, en: 'Couple framed by a floral heart on a lakeside dock', alt: 'Pareja al final de un muelle bajo un corazón de flores' },
+  { src: foto48, en: 'Close-up of an engagement ring', alt: 'Pareja mostrando el anillo de compromiso ante flores rojas' },
+  { src: foto49, en: 'Hands and an engagement ring in sunlight', alt: 'Manos de pareja y anillo a contraluz' },
+  { src: foto50, en: 'Expectant parents facing each other in the studio', alt: 'Futuros padres de pie frente a frente' },
+  { src: foto51, en: 'Couple touching foreheads under a red floral arch at sunset', alt: 'Pareja juntando las frentes al atardecer bajo un arco de flores rojas' },
+  { src: foto52, en: 'Engaged couple beside a heart of roses', alt: 'Pareja comprometida frente a un corazón de rosas' },
+  { src: foto53, en: 'Lakeside proposal with mountains behind', alt: 'Propuesta en el muelle con montañas al fondo' },
+  { src: foto54, en: 'Couple by a floral heart at dusk', alt: 'Pareja en el muelle al anochecer' },
+  { src: foto55, en: 'Couple facing each other in golden light', alt: 'Retrato de pareja a la luz dorada del atardecer' },
 ];
 ---
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang={es?"es":"en"}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Galería de Fotos | Reflections Audio Visual</title>
-    <meta name="description" content="Galería de fotos de bodas, retratos y propuestas de matrimonio en Salt Lake City y Dallas. Fotografía profesional de Reflections Audio Visual." />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <Seo/>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: 'Manrope', sans-serif;
+        font-weight: 300;
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         background: #0a0a0a;
         color: #ffffff;
         min-height: 100vh;
@@ -148,10 +152,20 @@ const fotos = [
         flex-wrap: wrap;
         gap: 20px;
       }
-      h1 { font-size: 2.5rem; font-weight: 300; letter-spacing: 2px; margin-bottom: 10px; }
+      h1 {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 200;
+        font-size: 2.5rem;
+        letter-spacing: 1.5px;
+        line-height: 1.15;
+        margin-bottom: 10px;
+      }
       .subtitulo {
+        font-family: 'Manrope', sans-serif;
+        font-weight: 300;
         color: #888;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
+        letter-spacing: 0.3px;
         margin-bottom: 40px;
         border-bottom: 1px solid #333;
         padding-bottom: 20px;
@@ -167,8 +181,10 @@ const fotos = [
         border: 1px solid #333;
         border-radius: 50px;
         text-decoration: none;
+        font-family: 'Manrope', sans-serif;
         font-size: 0.95rem;
         font-weight: 500;
+        letter-spacing: 0.3px;
         transition: all 0.3s ease;
         cursor: pointer;
       }
@@ -182,7 +198,7 @@ const fotos = [
       .btn-volver:hover i { transform: translateX(-4px); }
 
       /* ========================================== */
-      /* 🎨 ESTILO MASONRY (PINTEREST STYLE)      */
+      /* ESTILO MASONRY (PINTEREST STYLE)           */
       /* ========================================== */
       .galeria {
         column-count: 4;
@@ -231,33 +247,41 @@ const fotos = [
         .galeria { column-count: 1; }
         .galeria-item { margin-bottom: 12px; }
       }
+      .gallery-page { padding: clamp(18px, 4vw, 54px); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+      .subtitulo { color:#c6c0ba; }
     </style>
   </head>
-  <body>
+  <body class="gallery-page">
+    <SiteNav/>
     <div class="container">
       <div class="header-galeria">
-        <h1>📸 Galería de Fotos</h1>
-        <a href="/" class="btn-volver">
-          <i class="fas fa-arrow-left"></i> Volver al inicio
+        <h1>{es ? "Galería de Fotos" : "Photography"}</h1>
+        <a href={prefix + '/'} class="btn-volver">
+          <Icon name="arrow-left"/> {es ? "Volver al inicio" : "Back home"}
         </a>
       </div>
-      <p class="subtitulo">Mis mejores fotografías de bodas, retratos y propuestas en Salt Lake City</p>
+      <p class="subtitulo">{es ? "Mis mejores fotografías de bodas, retratos y propuestas en Salt Lake City" : "Weddings, portraits and proposals in Salt Lake City"}</p>
+      <ServiceLinks/>
       <div class="galeria">
-        {fotos.map((foto) => (
+        {fotos.map((foto, index) => (
           <div class="galeria-item">
             <Image
               src={foto.src}
-              alt={foto.alt}
-              width={400}
+              alt={es ? foto.alt : foto.en}
+              width={800}
+              height={uprightPortraits.has(foto.src) ? 1200 : undefined}
+              widths={[320, 400, 560, 800]}
+              sizes="(max-width:480px) 92vw, (max-width:768px) 45vw, (max-width:1200px) 30vw, (max-width:1500px) 22vw, 340px"
               fit="contain"
               quality={80}
-              loading="lazy"
+              loading={index < 1 ? "eager" : "lazy"}
               format="webp"
             />
           </div>
         ))}
       </div>
     </div>
-  </body>
+  <SmsLink/>
+</body>
 </html>
- 
+

@@ -1,0 +1,118 @@
+---
+import {Image} from 'astro:assets';
+import SiteNav from '../components/SiteNav.astro';
+import Seo from '../components/Seo.astro';
+import SmsLink from '../components/SmsLink.astro';
+import {authorized} from '../lib/calendarAuth';
+import {locale} from '../lib/seo';
+import {allowed,events,open,photoURL,valid} from '../lib/shop/events';
+import {read} from '../lib/shop/store';
+import lake from '../images/fotos/mountain-lake-proposal.jpg';
+import '../styles/shop.css';
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('Referrer-Policy','no-referrer');
+const {es,prefix}=locale(Astro.url);
+const eventKey=Astro.url.searchParams.get('event');
+const requested=valid(eventKey)?(await read('event/'+eventKey)).value:null;
+const album=requested && allowed(requested,Astro.cookies)?requested:null;
+const catalog=eventKey===null?(await events()).filter(e=>open(e)&&!e.private):[];
+const dates=new Intl.DateTimeFormat(es?'es-US':'en-US',{dateStyle:'long',timeZone:'UTC'});
+const date=(d:string)=>dates.format(new Date(d+'T12:00:00Z'));
+const price=(n:number)=>'$'+(n/100).toFixed(2);
+const root=prefix+'/events';
+const locked=requested && open(requested) && !album;
+const ready=album?.price ? (await import('../lib/shop/orders')).configured() : true;
+---
+<!doctype html>
+<html lang={es?'es':'en'}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <Seo/>
+</head>
+<body class="shop">
+  <SiteNav/>
+  <main>
+    {await authorized(Astro.cookies) && <a class="back" href="/admin-eventos">{es?'Administrar eventos':'Manage events'} ↗</a>}
+    <section id="delivery" hidden>
+      <a href={root}>← {es?'Eventos':'Events'}</a>
+      <h2>{es?'Tus descargas':'Your downloads'}</h2>
+      <p id="delivery-note" role="status">{es?'Verificando tu compra…':'Checking your order…'}</p>
+      <div id="files"></div>
+    </section>
+    <div id="browse">
+      {eventKey!==null && <a class="back" href={root}>← {es?'Todos los eventos':'All events'}</a>}
+      {!album && <section class="finder">
+        <div>
+          <small>Reflections · {es?'Galerías de eventos':'Event galleries'}</small>
+          <h1>{locked?(es?'Galería privada':'Private gallery'):(es?'Encuentra tus fotos':'Find your photos')}</h1>
+          <p>{eventKey!==null && !locked ? (es?'Este evento no está disponible. Comprueba el enlace o escribe tu código.':'This event is unavailable. Check your link or enter your code.') :
+            (es?'¿Recibiste un código? Escríbelo para abrir la galería de tu evento.':'Have an access code? Enter it here to open your event gallery.')}</p>
+          <form id="unlock" class="row">
+            <input required name="code" maxlength="32" autocomplete="off" autocapitalize="characters" aria-label={es?'Código de evento':'Event code'} placeholder={es?'Código de evento':'Event code'}/>
+            <button class="primary">{es?'Abrir galería':'Open gallery'} ↗</button>
+          </form>
+          <p id="code-status" role="status"></p>
+        </div>
+        <Image src={lake} alt="" width={800} widths={[400,640,800]} sizes="(max-width:700px) 90vw, 40vw" loading="eager" format="webp"/>
+      </section>}
+      {eventKey===null && <section>
+        <h2>{es?'Eventos públicos':'Public events'}</h2>
+        {catalog.length>0 && <div class="row filters">
+          <input id="query" type="search" aria-label={es?'Buscar evento':'Search events'} placeholder={es?'Nombre o lugar':'Event name or location'}/>
+          <input id="when" type="date" aria-label={es?'Fecha del evento':'Event date'}/>
+        </div>}
+        <div class="tiles">
+          {catalog.map(e=><a class="event" href={root+'?event='+e.id} data-date={e.date} data-search={e.name+' '+e.place}>
+            <img loading="lazy" src={photoURL(e.id,e.cover)+'&thumb=1'} alt=""/>
+            <p>{date(e.date)} · {e.photos.length} {es?'fotos':'photos'}</p>
+            <h3>{e.name} ↗</h3>{e.place}
+          </a>)}
+        </div>
+        <p id="empty" hidden={catalog.length>0}>{es?'No hay eventos públicos que mostrar. Si te falta el código, pulsa Escríbeme.':'No public events to show. Need a code? Use Text me to get in touch.'}</p>
+      </section>}
+      {album && <section id="album" data-id={album.id} data-price={album.price} data-bundles={String(album.bundles)}>
+        <small>{date(album.date)} {album.place && ' · '+album.place}</small>
+        <h1>{album.name}</h1>
+        <p>{album.price ? (es?price(album.price)+' USD por foto. Recibe el original sin marca de agua tras el pago.':'Each photo is '+price(album.price)+' USD. Get the original without a watermark after payment.') : (es?'Tu sesión incluye las descargas.':'Downloads are included with your session.')}</p>
+        {album.bundles && album.price>0 && <p>{es?'Paquetes automáticos':'Automatic bundles'} · {[3,5,10].map((n,i)=>n+' / '+price(Math.round(album.price*[2.5,3.5,5.5][i]))).join(' · ')}</p>}
+        {album.expires && <p>{es?'Disponible hasta ':'Available through '}{date(album.expires)}</p>}
+        {!ready && <p class="notice">{es?'Los pagos aún no están activos. Escríbeme para solicitar tus fotos.':'Online payments are not active yet. Text me to request your photos.'}</p>}
+        <div class="toolbar">
+          <button id="favorites" aria-pressed="false">♡ {es?'Favoritas':'Favorites'}</button>
+          {!!album.price && <button id="cart" class="primary"></button>}
+        </div>
+        <p id="no-favorites" hidden>{es?'Toca el corazón para guardar una favorita.':'Tap a heart to save a favorite.'}</p>
+        <div class="tiles" id="photos">
+          {album.photos.map((p,i)=><article data-photo={p.id} data-number={p.number} data-parts={p.parts} data-format={p.format}>
+            <button class="enlarge" aria-label={(es?'Ampliar foto ':'Enlarge photo ')+p.number}>
+              <img src={photoURL(album.id,p.id)+'&thumb=1'} alt={(es?'Foto ':'Photo ')+p.number} loading={i<3?'eager':'lazy'} draggable="false"/>
+            </button>
+            <div class="row"><b>#{p.number}</b>
+              <button class="heart" aria-pressed="false" aria-label={(es?'Favorita ':'Favorite ')+p.number}>♡</button>
+              {album.price?<button class="pick"></button>:<button class="download">{es?'Descargar':'Download'}</button>}
+            </div>
+          </article>)}
+        </div>
+        <dialog id="zoom">
+          <button class="close">{es?'Cerrar':'Close'} ×</button>
+          <img alt="" draggable="false"/>
+          <div class="row"><button id="prev" aria-label={es?'Anterior':'Previous'}>←</button><b></b><button id="zoom-action" class="primary"></button><button id="next" aria-label={es?'Siguiente':'Next'}>→</button></div>
+        </dialog>
+        <dialog id="basket">
+          <button class="close">{es?'Cerrar':'Close'} ×</button>
+          <h2>{es?'Tu selección':'Your selection'}</h2>
+          <div id="lines"></div>
+          <p id="sum"></p>
+          <button class="primary" disabled={!ready} id="pay">{es?'Pagar con Stripe':'Pay with Stripe'} ↗</button>
+          <p>{ready?(es?'Tu enlace de descarga durará 7 días.':'Your download link will be valid for 7 days.'):(es?'Pagos aún no disponibles.':'Payments are not active yet.')}</p>
+          <p id="payment-error" role="alert"></p>
+        </dialog>
+      </section>}
+    </div>
+  </main>
+  <SmsLink/>
+  <script>
+    import '../scripts/shop.js';
+  </script>
+</body>
+</html>

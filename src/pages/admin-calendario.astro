@@ -1,5 +1,8 @@
 ---
-// src/pages/admin-calendario.astro
+import BrandAssets from '../components/BrandAssets.astro';
+import { authorized } from '../lib/calendarAuth';
+if (!await authorized(Astro.cookies)) return Astro.redirect('/calendario', 302);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 import disponibilidadData from '../data/disponibilidad.json';
 ---
 
@@ -8,15 +11,13 @@ import disponibilidadData from '../data/disponibilidad.json';
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <BrandAssets/>
     <title>Admin Panel - Calendar</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    
-    <!-- ========================================== -->
-    <!-- 🔤 FONT MANROPE - IMPORTED FROM GOOGLE    -->
-    <!-- ========================================== -->
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
+
+    <!-- is:global: el calendario admin se construye con JS,
+         así que no lleva el atributo de scope de Astro -->
+    <style is:global>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -219,12 +220,15 @@ import disponibilidadData from '../data/disponibilidad.json';
             font-family: 'Manrope', sans-serif;
             font-weight: 300;
             font-size: 0.95rem;
-            border-radius: 8px;
+            border-radius: 50%;
             transition: all 0.2s ease;
             padding: 4px;
             cursor: pointer;
             border: 2px solid transparent;
             background: rgba(255, 255, 255, 0.03);
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
         }
 
         .admin-calendar-grid .day-cell:hover { transform: scale(1.05); }
@@ -320,7 +324,7 @@ import disponibilidadData from '../data/disponibilidad.json';
             height: 20px;
             border-radius: 50%;
             display: inline-block;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255,255,255,0.1);
             flex-shrink: 0;
         }
 
@@ -394,7 +398,7 @@ import disponibilidadData from '../data/disponibilidad.json';
         @media (max-width: 768px) {
             .admin-grid-container { grid-template-columns: 1fr; gap: 20px; }
             .admin-calendar-grid { max-width: 100%; }
-            .admin-calendar-grid .day-cell { font-size: 0.85rem; }
+            .admin-calendar-grid .day-cell { font-size: 0.85rem; width: 34px; height: 34px; }
             .admin-calendar-grid { gap: 4px; }
         }
 
@@ -410,7 +414,12 @@ import disponibilidadData from '../data/disponibilidad.json';
             .admin-calendar-wrapper { padding: 16px 12px; }
             .admin-nav .month-year { font-size: 0.9rem; min-width: 120px; }
             .admin-nav button { padding: 6px 14px; font-size: 0.8rem; }
-            .admin-calendar-grid .day-cell { font-size: 0.75rem; border-radius: 4px; }
+            .admin-calendar-grid .day-cell {
+                font-size: 0.75rem;
+                border-radius: 50%;
+                width: 28px;
+                height: 28px;
+            }
             .admin-calendar-grid { gap: 2px; }
             .admin-legend-item { padding: 8px 12px; }
             .admin-legend-item .legend-label { font-size: 0.8rem; }
@@ -423,24 +432,33 @@ import disponibilidadData from '../data/disponibilidad.json';
 <body>
     <div class="container">
         <div class="header-admin">
-            <h1><i class="fas fa-tools"></i> Admin Panel</h1>
+            <h1><span aria-hidden="true">⚙</span> Admin Panel</h1>
             <div class="header-actions">
-                <span class="badge-admin"><i class="fas fa-check-circle"></i> Admin Mode</span>
-                <a href="/calendario" class="btn-back"><i class="fas fa-eye"></i> View Public Calendar</a>
+                <a class="btn-back" href="/admin-eventos">Event galleries</a>
+                <button type="button" id="logout" class="btn-back">Sign out</button>
+                <span class="badge-admin"><span aria-hidden="true">✓</span> Admin Mode</span>
+                <a href="/calendario" class="btn-back"><span aria-hidden="true">◉</span> View Public Calendar</a>
             </div>
         </div>
 
         <div class="info-box">
-            <i class="fas fa-info-circle"></i>
-            <p><span class="highlight">🗓️ Manage your availability</span> — Click on a date, then choose a status from the panel on the right.</p>
+            <span aria-hidden="true">ⓘ</span>
+            <p><span class="highlight">Manage your availability</span> — Click on a date, then choose a status from the panel on the right.</p>
         </div>
 
         <div id="admin-calendar-root" class="admin-calendar-wrapper" 
-             data-fechas='{JSON.stringify(disponibilidadData.fechas)}'>
+             data-fechas={JSON.stringify(disponibilidadData.fechas)}>
         </div>
     </div>
 
     <script>
+        document.getElementById('logout')?.addEventListener('click', async () => {
+            const response = await fetch('/api/calendar-session', {
+                method: 'DELETE', headers: {'Content-Type': 'application/json'}
+            });
+            if (response.ok) location.replace('/calendario');
+        });
+  import { businessDate, defaultAvailability } from '../lib/calendarDefaults.js';
         (function() {
             const root = document.getElementById('admin-calendar-root');
             if (!root) {
@@ -456,7 +474,7 @@ import disponibilidadData from '../data/disponibilidad.json';
                 fechasIniciales = {};
             }
 
-            const hoy = new Date();
+            const hoy = businessDate();
             const currentYear = hoy.getFullYear();
             const currentMonth = hoy.getMonth();
             const currentDay = hoy.getDate();
@@ -483,7 +501,7 @@ import disponibilidadData from '../data/disponibilidad.json';
 
             wrapper.innerHTML = `
                 <h2 style="font-family: 'Manrope', sans-serif; font-weight: 300; font-size: 1.3rem; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; color: #f5f3f0;">
-                    <i class="fas fa-calendar-edit" style="color: #f59e0b;"></i> Manage Dates
+                    <span aria-hidden="true">▦</span> Manage Dates
                 </h2>
                 <p style="font-family: 'Manrope', sans-serif; font-weight: 200; color: #6a6560; font-size: 0.9rem; margin-bottom: 24px; font-style: italic;">Click on a date to select it, then choose a status from the panel</p>
 
@@ -504,38 +522,38 @@ import disponibilidadData from '../data/disponibilidad.json';
                             <div class="day-header" style="font-family: 'Manrope', sans-serif; font-weight: 400; color: #6a6560; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; padding: 10px 4px; text-align: center;">Sat</div>
                             <div class="day-header" style="font-family: 'Manrope', sans-serif; font-weight: 400; color: #6a6560; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; padding: 10px 4px; text-align: center;">Sun</div>
                         </div>
-                        <div class="save-status" id="saveStatus" style="text-align: center; margin-top: 16px; font-family: 'Manrope', sans-serif; font-weight: 300; font-size: 0.85rem; color: #6a6560; min-height: 24px;">💾 Changes are saved automatically</div>
+                        <div class="save-status" id="saveStatus" style="text-align: center; margin-top: 16px; font-family: 'Manrope', sans-serif; font-weight: 300; font-size: 0.85rem; color: #6a6560; min-height: 24px;">Changes are saved automatically</div>
                     </div>
 
                     <div>
                         <div class="admin-legend-title" style="font-family: 'Manrope', sans-serif; font-weight: 300; font-size: 1.1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; color: #b5aea6;">
-                            <i class="fas fa-palette" style="color: #f59e0b;"></i> Availability Status
+                            <span aria-hidden="true">◈</span> Availability Status
                         </div>
                         <div class="admin-legend" style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
                             <div class="admin-legend-item" data-estado="available" style="display: flex; align-items: center; gap: 12px; background: #0a0a0a; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #2a2a2a; cursor: pointer; transition: all 0.2s ease; font-family: 'Manrope', sans-serif;">
                                 <span class="legend-color green" style="width: 20px; height: 20px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; background: #4ade80;"></span>
                                 <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #f5f3f0; font-weight: 400;">Available</strong> — Date is free</span>
-                                <span class="legend-icon green" style="font-size: 1.2rem; color: #4ade80;">✅</span>
+                                <span class="legend-icon green" style="font-size: 1.1rem; color: #4ade80;"><span aria-hidden="true">✓</span></span>
                             </div>
                             <div class="admin-legend-item" data-estado="partial" style="display: flex; align-items: center; gap: 12px; background: #0a0a0a; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #2a2a2a; cursor: pointer; transition: all 0.2s ease; font-family: 'Manrope', sans-serif;">
                                 <span class="legend-color yellow" style="width: 20px; height: 20px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; background: #fbbf24;"></span>
                                 <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #f5f3f0; font-weight: 400;">Partial</strong> — Limited availability</span>
-                                <span class="legend-icon yellow" style="font-size: 1.2rem; color: #fbbf24;">🟡</span>
+                                <span class="legend-icon yellow" style="font-size: 1.1rem; color: #fbbf24;"><span aria-hidden="true">◐</span></span>
                             </div>
                             <div class="admin-legend-item" data-estado="unavailable" style="display: flex; align-items: center; gap: 12px; background: #0a0a0a; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #2a2a2a; cursor: pointer; transition: all 0.2s ease; font-family: 'Manrope', sans-serif;">
                                 <span class="legend-color red" style="width: 20px; height: 20px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; background: #f87171;"></span>
-                                <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #f5f3f0; font-weight: 400;">Not Available</strong> — Fully booked</span>
-                                <span class="legend-icon red" style="font-size: 1.2rem; color: #f87171;">❌</span>
+                                <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #f5f3f0; font-weight: 400;">Not Available</strong> — Closed to requests</span>
+                                <span class="legend-icon red" style="font-size: 1.1rem; color: #f87171;"><span aria-hidden="true">✕</span></span>
                             </div>
                             <div class="admin-legend-item" data-estado="clear" style="display: flex; align-items: center; gap: 12px; background: #0a0a0a; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #444; cursor: pointer; transition: all 0.2s ease; font-family: 'Manrope', sans-serif;">
                                 <span class="legend-color gray" style="width: 20px; height: 20px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; background: #444;"></span>
-                                <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #888; font-weight: 400;">Clear</strong> — Remove status</span>
-                                <span class="legend-icon gray" style="font-size: 1.2rem; color: #666;">↩️</span>
+                                <span class="legend-label" style="color: #b5aea6; font-size: 0.9rem; flex: 1; font-weight: 300;"><strong style="color: #888; font-weight: 400;">Automatic</strong> — Restore schedule</span>
+                                <span class="legend-icon gray" style="font-size: 1.1rem; color: #666;"><span aria-hidden="true">↶</span></span>
                             </div>
                         </div>
                         <div class="selected-date-box" style="margin-top: 16px; padding: 14px 16px; background: #0a0a0a; border-radius: 8px; border: 1px solid #2a2a2a;">
-                            <p style="font-family: 'Manrope', sans-serif; font-weight: 300; color: #6a6560; font-size: 0.85rem;"><i class="fas fa-info-circle" style="color: #3b82f6;"></i> Select a date, then choose a status</p>
-                            <div id="selectedDateDisplay" style="font-family: 'Manrope', sans-serif; font-weight: 300; color: #b5aea6; font-size: 0.9rem; margin-top: 6px;">📅 No date selected</div>
+                            <p style="font-family: 'Manrope', sans-serif; font-weight: 300; color: #6a6560; font-size: 0.85rem;"><span aria-hidden="true">ⓘ</span> Select a date to override the schedule. Yellow means limited hours, not a confirmed booking.</p>
+                            <div id="selectedDateDisplay" style="font-family: 'Manrope', sans-serif; font-weight: 300; color: #b5aea6; font-size: 0.9rem; margin-top: 6px;">No date selected</div>
                         </div>
                     </div>
                 </div>
@@ -545,11 +563,35 @@ import disponibilidadData from '../data/disponibilidad.json';
 
             function getEstadoFecha(year, month, day) {
                 const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                return fechas[key] || 'available';
+                return fechas[key] || defaultAvailability(year, month, day, hoy);
             }
 
+            // Carga la disponibilidad más reciente desde el servidor.
+            // El JSON importado es solo la semilla de build; el dato vivo
+            // está en el almacén compartido (Netlify Blobs).
+            async function cargarDisponibilidad() {
+                try {
+                    const response = await fetch('/api/disponibilidad', {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (data && data.fechas && typeof data.fechas === 'object') {
+                        fechas = { ...data.fechas };
+                        renderCalendar(viewYear, viewMonth);
+                    }
+                } catch (error) {
+                    console.warn('No se pudo cargar la disponibilidad remota:', error);
+                }
+            }
+
+            let pendingSave = false;
             async function guardarCambios() {
-                if (isSaving) return;
+                if (isSaving) {
+                    pendingSave = true;
+                    return;
+                }
+                pendingSave = false;
                 isSaving = true;
 
                 const saveStatus = document.getElementById('saveStatus');
@@ -557,31 +599,40 @@ import disponibilidadData from '../data/disponibilidad.json';
                 saveStatus.className = 'save-status saving';
 
                 try {
-                    const response = await fetch('/api/guardar-disponibilidad', {
+                    const response = await fetch('/api/disponibilidad', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ fechas })
                     });
 
+                    if (response.status === 403) {
+                        saveStatus.textContent = 'Session expired. Sign in again to save changes.';
+                        isSaving = false;
+                        return;
+                    }
                     if (response.ok) {
                         const data = await response.json();
-                        fechas = data.fechas;
-                        saveStatus.textContent = '✅ Changes saved!';
+                        if (!pendingSave) fechas = data.fechas;
+                        saveStatus.textContent = 'Changes saved!';
                         saveStatus.className = 'save-status saved';
                         setTimeout(() => {
-                            saveStatus.textContent = '💾 Changes are saved automatically';
+                            saveStatus.textContent = 'Changes are saved automatically';
                             saveStatus.className = 'save-status';
                         }, 3000);
                     } else {
-                        throw new Error('Error saving');
+                        const errorText = await response.text();
+                        console.error('Error:', errorText);
+                        throw new Error('Error saving: ' + errorText);
                     }
                 } catch (error) {
-                    saveStatus.textContent = '❌ Error saving. Retrying...';
+                    console.error('Error completo:', error);
+                    saveStatus.textContent = 'Error saving. Retrying...';
                     saveStatus.className = 'save-status error';
                     setTimeout(() => guardarCambios(), 3000);
                 }
 
                 isSaving = false;
+                if (pendingSave) guardarCambios();
             }
 
             function setEstadoFecha(year, month, day, estado) {
@@ -629,12 +680,15 @@ import disponibilidadData from '../data/disponibilidad.json';
                         font-family: 'Manrope', sans-serif;
                         font-weight: 300;
                         font-size: 0.95rem;
-                        border-radius: 8px;
+                        border-radius: 50%;
                         transition: all 0.2s ease;
                         padding: 4px;
                         cursor: pointer;
                         border: 2px solid transparent;
                         background: rgba(255, 255, 255, 0.03);
+                        width: 40px;
+                        height: 40px;
+                        margin: 0 auto;
                     `;
 
                     const dateObj = new Date(year, month, day);
@@ -672,10 +726,12 @@ import disponibilidadData from '../data/disponibilidad.json';
                             cell.style.boxShadow = '0 0 20px rgba(59, 130, 246, 0.3)';
 
                             selectedDate = { year, month, day };
+                            const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                            const source = fechas[key] ? 'Manual' : 'Automatic';
                             const monthsLocal = ['January', 'February', 'March', 'April', 'May', 'June', 
                                                 'July', 'August', 'September', 'October', 'November', 'December'];
                             document.getElementById('selectedDateDisplay').innerHTML = 
-                                `📅 Selected date: <strong style="color: #f5f3f0;">${day} ${monthsLocal[month]}, ${year}</strong>`;
+                                `${source}: <strong style="color: #f5f3f0;">${day} ${monthsLocal[month]}, ${year}</strong>`;
                         });
                     }
 
@@ -688,10 +744,10 @@ import disponibilidadData from '../data/disponibilidad.json';
                     const estado = item.dataset.estado;
                     if (!selectedDate) {
                         const saveStatus = document.getElementById('saveStatus');
-                        saveStatus.textContent = '⚠️ Please select a date first';
+                        saveStatus.textContent = 'Please select a date first';
                         saveStatus.className = 'save-status error';
                         setTimeout(() => {
-                            saveStatus.textContent = '💾 Changes are saved automatically';
+                            saveStatus.textContent = 'Changes are saved automatically';
                             saveStatus.className = 'save-status';
                         }, 3000);
                         return;
@@ -701,15 +757,15 @@ import disponibilidadData from '../data/disponibilidad.json';
                     setEstadoFecha(year, month, day, estado);
 
                     const estadosMap = {
-                        'available': '✅ Available',
-                        'partial': '🟡 Partial',
-                        'unavailable': '❌ Not Available',
-                        'clear': '↩️ No status (Available)'
+                        'available': 'Available',
+                        'partial': 'Partial',
+                        'unavailable': 'Not Available',
+                        'clear': 'Automatic · ' + getEstadoFecha(year, month, day)
                     };
                     const monthsLocal = ['January', 'February', 'March', 'April', 'May', 'June', 
                                         'July', 'August', 'September', 'October', 'November', 'December'];
                     document.getElementById('selectedDateDisplay').innerHTML = 
-                        `📅 ${day} ${monthsLocal[month]}, ${year} → <strong style="color: #f5f3f0;">${estadosMap[estado]}</strong>`;
+                        `${day} ${monthsLocal[month]}, ${year} - <strong style="color: #f5f3f0;">${estadosMap[estado]}</strong>`;
                 });
             });
 
@@ -717,7 +773,7 @@ import disponibilidadData from '../data/disponibilidad.json';
                 if (viewMonth === 0) { viewYear--; viewMonth = 11; }
                 else { viewMonth--; }
                 selectedDate = null;
-                document.getElementById('selectedDateDisplay').innerHTML = '📅 No date selected';
+                document.getElementById('selectedDateDisplay').innerHTML = 'No date selected';
                 renderCalendar(viewYear, viewMonth);
             });
 
@@ -729,10 +785,10 @@ import disponibilidadData from '../data/disponibilidad.json';
                 if (nextYearCheck > maxYearGlobal || 
                     (nextYearCheck === maxYearGlobal && nextMonthFinal > maxMonthFinal)) {
                     const saveStatus = document.getElementById('saveStatus');
-                    saveStatus.textContent = '📅 No more dates available';
+                    saveStatus.textContent = 'No more dates available';
                     saveStatus.className = 'save-status';
                     setTimeout(() => {
-                        saveStatus.textContent = '💾 Changes are saved automatically';
+                        saveStatus.textContent = 'Changes are saved automatically';
                         saveStatus.className = 'save-status';
                     }, 3000);
                     return;
@@ -741,11 +797,12 @@ import disponibilidadData from '../data/disponibilidad.json';
                 if (viewMonth === 11) { viewYear++; viewMonth = 0; }
                 else { viewMonth++; }
                 selectedDate = null;
-                document.getElementById('selectedDateDisplay').innerHTML = '📅 No date selected';
+                document.getElementById('selectedDateDisplay').innerHTML = 'No date selected';
                 renderCalendar(viewYear, viewMonth);
             });
 
             renderCalendar(viewYear, viewMonth);
+            cargarDisponibilidad();
         })();
     </script>
 </body>

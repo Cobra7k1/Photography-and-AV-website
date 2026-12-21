@@ -1,11 +1,14 @@
 ---
+import Icon from '../components/Icon.astro';
+import { locale } from '../lib/seo';
+const { es } = locale(Astro.url);
 // src/components/ContactForm.astro
 ---
 
 <section class="contact-section" id="contact">
-  <h2>📬 Contact Us</h2>
+  <h2><Icon name="envelope"/> {es ? "Contacto" : "Contact Us"}</h2>
   <p class="subtitle">
-    Fill out the form below and we'll get back to you within 24 hours.
+    {es ? "Completa el formulario y te responderemos en 24 horas." : "Fill out the form below and we'll get back to you within 24 hours."}
   </p>
 
   <form
@@ -14,35 +17,37 @@
     class="contact-form"
   >
     <div class="form-group">
-      <label for="name">Full Name *</label>
+      <label for="name">{es ? "Nombre completo *" : "Full Name *"}</label>
       <input type="text" id="name" name="name" required placeholder="John Doe" />
     </div>
 
     <div class="form-group">
-      <label for="email">Email Address *</label>
+      <label for="email">{es ? "Correo electrónico *" : "Email Address *"}</label>
       <input type="email" id="email" name="email" required placeholder="john@example.com" />
     </div>
 
     <div class="form-group">
-      <label for="date">Preferred Date <span class="optional">(optional)</span></label>
+      <label for="date">{es ? "Fecha preferida" : "Preferred Date"} <span class="optional">{es ? "(opcional)" : "(optional)"}</span></label>
       <input type="date" id="date" name="date" />
     </div>
 
     <div class="form-group">
-      <label for="message">Message *</label>
-      <textarea id="message" name="message" rows="4" required placeholder="Tell us about your photography needs..."></textarea>
+      <label for="message">{es ? "Mensaje *" : "Message *"}</label>
+      <textarea id="message" name="message" rows="4" required placeholder={es ? "Cuéntanos qué tienes en mente..." : "Tell us about your photography needs..."}></textarea>
     </div>
 
-    <button type="submit" class="btn-submit">📧 Send Message</button>
+    <button type="submit" class="btn-submit"><Icon name="paper-plane"/> {es ? "Enviar mensaje" : "Send Message"}</button>
   </form>
 
   <p class="alt-contact">
-    Or email us directly: <a href="mailto:reflectionsmedia56@gmail.com">reflectionsmedia56@gmail.com</a>
+    {es ? "También puedes escribirnos a" : "Or email us directly:"} <a href="mailto:reflectionsmedia56@gmail.com">reflectionsmedia56@gmail.com</a>
   </p>
 </section>
 
 <style>
   .contact-section {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
     margin-top: 20px;
     padding: 2rem;
     background: #1a1a1a;
@@ -54,17 +59,29 @@
   }
 
   .contact-section h2 {
-    text-align: center;
-    margin-bottom: 0.25rem;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
     font-size: 1.8rem;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    text-align: center;
+    margin-bottom: 0.5rem;
     color: #ffffff;
   }
 
+  .contact-section h2 i {
+    margin-right: 10px;
+    color: #3b82f6;
+  }
+
   .subtitle {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
     text-align: center;
     color: #888;
     margin-bottom: 1.5rem;
     font-size: 0.95rem;
+    line-height: 1.6;
   }
 
   .contact-form {
@@ -79,6 +96,7 @@
   }
 
   .form-group label {
+    font-family: 'Manrope', sans-serif;
     font-weight: 600;
     margin-bottom: 0.3rem;
     font-size: 0.95rem;
@@ -97,7 +115,8 @@
     border: 1px solid #333;
     border-radius: 10px;
     font-size: 1rem;
-    font-family: inherit;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
     background: #0a0a0a;
     color: #ffffff;
     transition: border-color 0.2s, box-shadow 0.2s;
@@ -116,15 +135,21 @@
   }
 
   .btn-submit {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
     background: #3b82f6;
     color: white;
     border: none;
     padding: 0.85rem 1.5rem;
     border-radius: 10px;
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.3px;
     cursor: pointer;
     transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-submit i {
+    margin-right: 8px;
   }
 
   .btn-submit:hover {
@@ -136,6 +161,8 @@
   }
 
   .alt-contact {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
     margin-top: 1.25rem;
     text-align: center;
     font-size: 0.95rem;

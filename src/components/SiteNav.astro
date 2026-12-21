@@ -1,0 +1,53 @@
+---
+import { locale } from '../lib/seo';
+const { es, prefix, path } = locale(Astro.url);
+const home = path === '/';
+---
+<nav aria-label={es ? 'Principal' : 'Main'}>
+  <a class="brand" href={prefix + '/'}>
+    <svg width="38" height="42" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path id="r" d="M17 39V5H11C-1 5-1 22 11 22H17L2 39M23 39V5H29C41 5 41 22 29 22H23L38 39"/>
+    </svg>
+    <span>Reflections<small>Audio Visual</small></span>
+  </a>
+  <a class="link" href={prefix + '/#work'}>{es?'Portafolio':'Portfolio'}</a>
+  <a class="link" href={prefix + '/#about'}>{es?'Sobre mí':'About'}</a>
+  {path !== '/events' && <a class="link" href={prefix+'/events'}>{es?'Tus fotos':'Find your photos'}</a>}
+  <details>
+    <summary><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{es?'Idiomas':'Languages'} ⌄</summary>
+    <div>{['en','es'].map(lang => <button lang={lang} aria-pressed={lang===(es?'es':'en')}>{lang==='en'?'English':'Español'}</button>)}</div>
+  </details>
+  {path !== '/calendario' && <a class:list={['book',{home}]} href={prefix + '/calendario'}>{es?'Reservar sesión':'Book a session'} ↗</a>}
+</nav>
+<script>
+ const menu = document.querySelector('nav details') as HTMLDetailsElement;
+ menu.querySelectorAll('button').forEach(button => button.onclick = () => {
+   menu.open = false;
+   if (button.lang === document.documentElement.lang) return;
+   document.cookie = 'language=' + button.lang + '; Path=/; Max-Age=31536000; SameSite=Lax';
+   const target = new URL(location.href);
+   target.pathname = button.lang === 'es' ? '/es' + target.pathname : target.pathname.slice(3) || '/';
+   location.assign(target);
+ });
+ document.addEventListener('click',event => {if (!menu.contains(event.target as Node)) menu.open=false});
+ document.addEventListener('keydown',event => {
+   if(event.key==='Escape' && menu.open){menu.open=false; menu.querySelector('summary')?.focus()}
+ });
+</script>
+<style>
+ nav{position:relative;z-index:10;display:flex;gap:clamp(16px,3vw,50px);align-items:center;max-width:1440px;margin:0 auto 42px;color:white;font:500 14px Manrope,Arial,sans-serif}
+ a,summary{color:inherit;text-decoration:none;white-space:nowrap}
+ .brand,summary{display:flex;align-items:center;gap:10px}
+ .brand{margin-right:auto;font:26px Georgia,serif}
+ small{display:block;text-transform:uppercase;font:9px Arial;letter-spacing:4px}
+ summary{cursor:pointer;list-style:none;padding:12px 0}
+ summary::-webkit-details-marker{display:none}
+ details{position:relative}
+ div{position:absolute;right:0;background:#161615;padding:6px;border:1px solid #ffffff45;border-radius:12px;width:150px}
+ button{display:block;width:100%;text-align:left;padding:12px;color:white;background:none;border:none;font:inherit;cursor:pointer}
+ button:hover,button[aria-pressed=true]{background:#ffffff18;border-radius:8px}
+ button[aria-pressed=true]::after{content:'✓';float:right}
+ .book{border:1px solid #ffffff99;padding:12px 20px;border-radius:40px}
+ a:hover,summary:hover{color:#f5c490}
+ @media(max-width:920px){.link,.home{display:none}nav{gap:12px;flex-wrap:wrap;margin-bottom:24px}.brand{font-size:20px;gap:5px}small{font-size:7px;letter-spacing:3px}.brand svg{width:29px}summary{font-size:13px;gap:5px}.book{font-size:13px;padding:8px 14px}}
+</style>

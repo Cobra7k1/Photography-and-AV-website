@@ -4,3 +4,20 @@
 
 [functions]
   directory = "netlify/functions"
+  external_node_modules = ["sharp"]
+
+[[redirects]]
+  from = "/foto2.jpg"
+  to = "/professional-video-camera.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/foto3.jpg"
+  to = "/music-production-workstation.jpg"
+  status = 301
+
+# Only fingerprinted assets can be cached indefinitely.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
